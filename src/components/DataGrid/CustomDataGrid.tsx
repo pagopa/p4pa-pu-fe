@@ -16,6 +16,7 @@ import { itIT } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid';
 import { styled, useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 const StyledDataGrid = styled(DataGrid)({
   border: 'none !important',
@@ -262,7 +263,11 @@ export const DataGridContainer = (props: { children: React.ReactNode }) => {
   );
 };
 
-export const EmptyData = (props: { title: string; description: string }) => {
+export const EmptyData = (props: {
+  title: string;
+  description: string;
+  icon?: React.ReactNode;
+}) => {
   const theme = useTheme();
   return (
     <Box
@@ -278,10 +283,13 @@ export const EmptyData = (props: { title: string; description: string }) => {
         }}
         role="region"
       >
-        <Typography textAlign="center" fontWeight={600} mb={1} component="h2">
-          {props.title}
-        </Typography>
-        <Typography textAlign="center">{props.description}</Typography>
+        <Stack alignItems="center" gap={1} textAlign="center">
+          {props.icon && <>{props.icon}</>}
+          <Typography textAlign="center" fontWeight={600} mb={1} component="h2">
+            {props.title}
+          </Typography>
+          <Typography textAlign="center">{props.description}</Typography>
+        </Stack>
       </Box>
     </Box>
   );

@@ -109,6 +109,43 @@ describe('useSearch', () => {
       });
     });
 
+    it('skips every request while skipInitialFetch is true', async () => {
+      const mockQuery = createMockQuery();
+
+      const { rerender } = renderHook(
+        ({ skipInitialFetch }) =>
+          useSearch({
+            filters: {},
+            query: mockQuery,
+            skipInitialFetch
+          }),
+        { initialProps: { skipInitialFetch: true } }
+      );
+
+      expect(mockQuery.mutateAsync).not.toHaveBeenCalled();
+
+      vi.mocked(useHashParamsListener).mockReturnValue({
+        page: 2,
+        size: 10,
+        sortDirection: '',
+        sortField: ''
+      });
+
+      rerender({ skipInitialFetch: true });
+
+      expect(mockQuery.mutateAsync).not.toHaveBeenCalled();
+
+      rerender({ skipInitialFetch: false });
+
+      await waitFor(() => {
+        expect(mockQuery.mutateAsync).toHaveBeenCalledWith(
+          expect.objectContaining({
+            pagination: { size: 10, page: 1 }
+          })
+        );
+      });
+    });
+
     it('calculates correct page from hash params', async () => {
       vi.mocked(useHashParamsListener).mockReturnValue({
         page: 3,
