@@ -29,10 +29,15 @@ export function useSearch<
   filters,
   query,
   id = '',
-  filtersExcluded = []
+  filtersExcluded = [],
+  skipInitialFetch = false
 }: UseSearchProps<T, TData, TError> & {
   id?: string;
   filtersExcluded?: Array<string>;
+  /* Do not perform any request (not even on mount) while true. Use it when
+  the page shows an empty state until the user applies valid filters.
+  Flipping it to false triggers the first request. */
+  skipInitialFetch?: boolean;
 }) {
   const {
     page: hashPage = 1,
@@ -52,6 +57,8 @@ export function useSearch<
     sortDirection && sortField ? [`${sortField},${sortDirection}`] : [];
 
   useEffect(() => {
+    if (skipInitialFetch) return;
+
     const filteredFilters = Object.fromEntries(
       Object.entries(filters)
         .filter(([key]) => key.startsWith(id) || filtersExcluded.includes(key))
@@ -62,7 +69,7 @@ export function useSearch<
       pagination: { size, page },
       sort
     });
-  }, [page, size, sortDirection, sortField]);
+  }, [page, size, sortDirection, sortField, skipInitialFetch]);
 
   // Handle filter application: resetting pagination and sort model
   const applyFilters = (appliedFilters: T) => {
