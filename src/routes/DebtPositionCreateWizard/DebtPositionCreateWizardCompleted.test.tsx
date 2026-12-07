@@ -359,4 +359,76 @@ describe('DebtPositionCreateWizardCompleted', () => {
       expect(utils.notify.emit).toHaveBeenCalledWith('Download failed');
     });
   });
+
+  it('renders the edit-saved scenario when editing a draft position', () => {
+    (useLocation as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      state: {
+        description: 'Draft Payment',
+        status: 'DRAFT',
+        debtPositionId: 123,
+        isEditing: true,
+        wasPublished: false
+      }
+    });
+
+    customRender(<DebtPositionCreateWizardCompleted />);
+
+    // The edit scenario keeps the view button and navigates to the position
+    const viewButton = screen.getByRole('button', {
+      name: /debtPositionCreateWizardCompleted.viewDebtPosition/i
+    });
+    fireEvent.click(viewButton);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/test-path/debt-positions/123');
+  });
+
+  it('renders the published scenario when a published position is edited', () => {
+    (useLocation as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      state: {
+        description: 'Published Payment',
+        status: 'PUBLISHED',
+        debtPositionId: 123,
+        isEditing: true,
+        wasPublished: true
+      }
+    });
+
+    customRender(<DebtPositionCreateWizardCompleted />);
+
+    expect(
+      screen.getByRole('button', { name: /Download/i })
+    ).toBeInTheDocument();
+  });
+
+  it('renders the published scenario when a non-draft position is edited', () => {
+    (useLocation as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      state: {
+        description: 'Published Payment',
+        status: 'PUBLISHED',
+        debtPositionId: 123,
+        isEditing: true,
+        wasPublished: false
+      }
+    });
+
+    customRender(<DebtPositionCreateWizardCompleted />);
+
+    expect(
+      screen.getByRole('button', { name: /Download/i })
+    ).toBeInTheDocument();
+  });
+
+  it('falls back to defaults when location state is missing', () => {
+    (useLocation as unknown as ReturnType<typeof vi.fn>).mockReturnValue({});
+
+    customRender(<DebtPositionCreateWizardCompleted />);
+
+    // Fallback state has no description and no draft status
+    expect(
+      screen.getByText(/The debt position '' has been created!/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Download/i })
+    ).toBeInTheDocument();
+  });
 });
