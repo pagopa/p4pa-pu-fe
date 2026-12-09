@@ -227,10 +227,7 @@ function DebtPositionCreateWizardCompleted() {
             fontWeight: 400
           }}
         >
-          {t(
-            translationKeys.description,
-            isDraft ? translationParams : undefined
-          )}
+          {t(translationKeys.description, isDraft ? translationParams : {})}
         </Typography>
       </Box>
 
