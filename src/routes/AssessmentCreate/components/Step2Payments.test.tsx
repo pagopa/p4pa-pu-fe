@@ -1453,7 +1453,7 @@ describe('Step2Payments', () => {
         selectedAssessmentDetailIds: [1, 2]
       });
 
-      act(() => {
+      await act(async () => {
         ref.current?.showValidationError(true);
       });
 
@@ -1468,11 +1468,16 @@ describe('Step2Payments', () => {
         });
       });
 
-      await waitFor(() => {
-        expect(
-          screen.queryByTestId('remove-payments-confirm-modal')
-        ).not.toBeInTheDocument();
-      });
+      // MUI unmounts the dialog through its transition after the deletion
+      // settles, so allow more than the 1s default on slow CI runners.
+      await waitFor(
+        () => {
+          expect(
+            screen.queryByTestId('remove-payments-confirm-modal')
+          ).not.toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       deleteSpy.mockRestore();
     });
@@ -1492,7 +1497,7 @@ describe('Step2Payments', () => {
         selectedAssessmentDetailIds: [1, 2]
       });
 
-      act(() => {
+      await act(async () => {
         ref.current?.showValidationError(true);
       });
 
@@ -1501,11 +1506,14 @@ describe('Step2Payments', () => {
       );
       fireEvent.click(cancelButton);
 
-      await waitFor(() => {
-        expect(
-          screen.queryByTestId('remove-payments-confirm-modal')
-        ).not.toBeInTheDocument();
-      });
+      await waitFor(
+        () => {
+          expect(
+            screen.queryByTestId('remove-payments-confirm-modal')
+          ).not.toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       expect(deleteSpy).not.toHaveBeenCalled();
       deleteSpy.mockRestore();
@@ -1527,7 +1535,7 @@ describe('Step2Payments', () => {
         selectedAssessmentDetailIds: [1]
       });
 
-      act(() => {
+      await act(async () => {
         ref.current?.showValidationError(true);
       });
 
@@ -1569,7 +1577,7 @@ describe('Step2Payments', () => {
         selectedAssessmentDetailIds: [1]
       });
 
-      act(() => {
+      await act(async () => {
         ref.current?.showValidationError(true);
       });
 

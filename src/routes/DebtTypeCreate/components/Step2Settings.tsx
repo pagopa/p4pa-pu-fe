@@ -15,6 +15,13 @@ import type {
 import { AppPreview } from '../../../components/AppPreview';
 import { PageRoutes } from '../..';
 import ExternalLink from '../../../components/ExternalLink/ExternalLink';
+import {
+  IO_TEMPLATE_MESSAGE_MAX_LENGTH,
+  IO_TEMPLATE_MESSAGE_MIN_LENGTH,
+  IO_TEMPLATE_SUBJECT_MAX_LENGTH,
+  IO_TEMPLATE_SUBJECT_MIN_LENGTH,
+  createIoTemplateStringSchema
+} from '../../../utils/ioTemplateValidation';
 
 import Box from '@mui/material/Box';
 import Checkbox from '@mui/material/Checkbox';
@@ -52,6 +59,30 @@ export const Step2Settings = ({
 }: Step2Props) => {
   const { t } = useTranslation();
 
+  const subjectSchema = createIoTemplateStringSchema({
+    min: IO_TEMPLATE_SUBJECT_MIN_LENGTH,
+    max: IO_TEMPLATE_SUBJECT_MAX_LENGTH,
+    requiredMessage: t('debtTypeCreate.settings.subject.required'),
+    minLengthMessage: t('debtTypeCreate.settings.subject.minLength', {
+      min: IO_TEMPLATE_SUBJECT_MIN_LENGTH
+    }),
+    maxLengthMessage: t('debtTypeCreate.settings.subject.maxLength', {
+      max: IO_TEMPLATE_SUBJECT_MAX_LENGTH
+    })
+  });
+
+  const messageSchema = createIoTemplateStringSchema({
+    min: IO_TEMPLATE_MESSAGE_MIN_LENGTH,
+    max: IO_TEMPLATE_MESSAGE_MAX_LENGTH,
+    requiredMessage: t('debtTypeCreate.settings.message.required'),
+    minLengthMessage: t('debtTypeCreate.settings.message.minLength', {
+      min: IO_TEMPLATE_MESSAGE_MIN_LENGTH
+    }),
+    maxLengthMessage: t('debtTypeCreate.settings.message.maxLength', {
+      max: IO_TEMPLATE_MESSAGE_MAX_LENGTH
+    })
+  });
+
   const schema = z
     .object({
       flagMandatoryDueDate: z.boolean().optional(),
@@ -60,13 +91,19 @@ export const Step2Settings = ({
       ioTemplateSubject: z.string().optional().default(''),
       ioTemplateMessage: z.string().optional().default('')
     })
-    .refine((data) => !data.flagNotifyIo || data.ioTemplateSubject, {
-      message: t('debtTypeCreate.settings.subject.required'),
-      path: ['ioTemplateSubject'] // Targets the ioTemplateSubject property
-    })
-    .refine((data) => !data.flagNotifyIo || data.ioTemplateMessage, {
-      message: t('debtTypeCreate.settings.message.required'),
-      path: ['ioTemplateMessage']
+    .superRefine((data, ctx) => {
+      if (!data.flagNotifyIo) return;
+
+      const result = z
+        .object({
+          ioTemplateSubject: subjectSchema,
+          ioTemplateMessage: messageSchema
+        })
+        .safeParse(data);
+
+      if (!result.success) {
+        result.error.issues.forEach((issue) => ctx.addIssue(issue));
+      }
     });
 
   const {

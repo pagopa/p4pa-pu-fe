@@ -7,6 +7,7 @@ describe('Step2Settings', () => {
   const mockSetData = vi.fn();
   const mockOnNext = vi.fn();
   const mockOnBack = vi.fn();
+  const validMessage = 'Messaggio di prova '.repeat(5);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -138,7 +139,7 @@ describe('Step2Settings', () => {
     const textArea = screen.getByRole('textbox', {
       name: 'debtTypeCreate.settings.message.label'
     });
-    fireEvent.change(textArea, { target: { value: 'Message content' } });
+    fireEvent.change(textArea, { target: { value: validMessage } });
 
     // Submit the form
     fireEvent.click(screen.getByText('commons.create'));
@@ -149,7 +150,7 @@ describe('Step2Settings', () => {
         flagAnonymousFiscalCode: true,
         flagNotifyIo: true,
         ioTemplateSubject: 'Subject text',
-        ioTemplateMessage: 'Message content'
+        ioTemplateMessage: validMessage
       } as DebtPositionTypeRequestBody);
       expect(mockOnNext).toHaveBeenCalled();
     });
@@ -191,6 +192,146 @@ describe('Step2Settings', () => {
     expect(
       screen.queryByText('debtTypeCreate.settings.message.required')
     ).not.toBeInTheDocument();
+  });
+
+  it('shows a validation error when the subject is shorter than the minimum', async () => {
+    render(
+      <Step2Settings
+        setData={mockSetData}
+        onNext={mockOnNext}
+        onBack={mockOnBack}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByLabelText('debtTypeCreate.settings.template.checkbox')
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.subject.label'
+      }),
+      { target: { value: 'Short' } }
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.message.label'
+      }),
+      { target: { value: validMessage } }
+    );
+
+    fireEvent.click(screen.getByText('commons.create'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('debtTypeCreate.settings.subject.minLength')
+      ).toBeInTheDocument();
+    });
+    expect(mockSetData).not.toHaveBeenCalled();
+  });
+
+  it('shows a validation error when the subject exceeds the maximum', async () => {
+    render(
+      <Step2Settings
+        setData={mockSetData}
+        onNext={mockOnNext}
+        onBack={mockOnBack}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByLabelText('debtTypeCreate.settings.template.checkbox')
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.subject.label'
+      }),
+      { target: { value: 'a'.repeat(121) } }
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.message.label'
+      }),
+      { target: { value: validMessage } }
+    );
+
+    fireEvent.click(screen.getByText('commons.create'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('debtTypeCreate.settings.subject.maxLength')
+      ).toBeInTheDocument();
+    });
+    expect(mockSetData).not.toHaveBeenCalled();
+  });
+
+  it('shows a validation error when the message is shorter than the minimum', async () => {
+    render(
+      <Step2Settings
+        setData={mockSetData}
+        onNext={mockOnNext}
+        onBack={mockOnBack}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByLabelText('debtTypeCreate.settings.template.checkbox')
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.subject.label'
+      }),
+      { target: { value: 'Valid subject' } }
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.message.label'
+      }),
+      { target: { value: 'Too short' } }
+    );
+
+    fireEvent.click(screen.getByText('commons.create'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('debtTypeCreate.settings.message.minLength')
+      ).toBeInTheDocument();
+    });
+    expect(mockSetData).not.toHaveBeenCalled();
+  });
+
+  it('shows a validation error when the message exceeds the maximum', async () => {
+    render(
+      <Step2Settings
+        setData={mockSetData}
+        onNext={mockOnNext}
+        onBack={mockOnBack}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByLabelText('debtTypeCreate.settings.template.checkbox')
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.subject.label'
+      }),
+      { target: { value: 'Valid subject' } }
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.message.label'
+      }),
+      { target: { value: 'a'.repeat(9901) } }
+    );
+
+    fireEvent.click(screen.getByText('commons.create'));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('debtTypeCreate.settings.message.maxLength')
+      ).toBeInTheDocument();
+    });
+    expect(mockSetData).not.toHaveBeenCalled();
   });
 
   it('calls onBack when back button is clicked', () => {
