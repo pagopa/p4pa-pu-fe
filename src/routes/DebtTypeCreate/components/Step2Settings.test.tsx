@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within
+} from '@testing-library/react';
 import { vi } from 'vitest';
 import { Step2Settings } from './Step2Settings';
 import type { DebtPositionTypeRequestBody } from '../../../../generated/core/data-contracts';
@@ -376,6 +382,53 @@ describe('Step2Settings', () => {
 
       expect(
         screen.getByText('debtTypeCreate.settings.preview')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('keeps the IO preview in sync with the template fields', async () => {
+    render(
+      <Step2Settings
+        setData={mockSetData}
+        onNext={mockOnNext}
+        onBack={mockOnBack}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByLabelText('debtTypeCreate.settings.template.checkbox')
+    );
+
+    const previewButton = screen.getByRole('button', {
+      name: 'debtTypeCreate.settings.preview'
+    });
+    expect(previewButton).toBeDisabled();
+
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.subject.label'
+      }),
+      { target: { value: 'Oggetto di prova' } }
+    );
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'debtTypeCreate.settings.message.label'
+      }),
+      { target: { value: 'Messaggio di prova' } }
+    );
+
+    await waitFor(() => {
+      expect(previewButton).toBeEnabled();
+    });
+
+    fireEvent.click(previewButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Oggetto di prova')).toBeInTheDocument();
+      expect(
+        within(screen.getByTestId('preview-body')).getByText(
+          'Messaggio di prova'
+        )
       ).toBeInTheDocument();
     });
   });

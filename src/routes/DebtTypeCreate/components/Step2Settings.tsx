@@ -1,4 +1,6 @@
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import type { Control } from 'react-hook-form';
+import { useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Trans, useTranslation } from 'react-i18next';
@@ -50,6 +52,25 @@ export type Step2Props = {
   prefilledData?: DebtPositionTypeDetailDTO;
 };
 
+type IoTemplatePreviewProps = {
+  control: Control<Step2Data>;
+};
+
+/**
+ * Isolated subscriber for the IO template fields.
+ *
+ * Watching them in `Step2Settings` would re-render the whole step (every
+ * section, field and label) on each keystroke. Keeping the subscription in a
+ * leaf component limits typing to this preview only, which keeps the form
+ * responsive with long message bodies.
+ */
+const IoTemplatePreview = ({ control }: IoTemplatePreviewProps) => {
+  const subject = useWatch({ control, name: 'ioTemplateSubject' });
+  const message = useWatch({ control, name: 'ioTemplateMessage' });
+
+  return <AppPreview subject={subject} message={message} />;
+};
+
 export const Step2Settings = ({
   onBack,
   setData,
@@ -59,52 +80,54 @@ export const Step2Settings = ({
 }: Step2Props) => {
   const { t } = useTranslation();
 
-  const subjectSchema = createIoTemplateStringSchema({
-    min: IO_TEMPLATE_SUBJECT_MIN_LENGTH,
-    max: IO_TEMPLATE_SUBJECT_MAX_LENGTH,
-    requiredMessage: t('debtTypeCreate.settings.subject.required'),
-    minLengthMessage: t('debtTypeCreate.settings.subject.minLength', {
-      min: IO_TEMPLATE_SUBJECT_MIN_LENGTH
-    }),
-    maxLengthMessage: t('debtTypeCreate.settings.subject.maxLength', {
-      max: IO_TEMPLATE_SUBJECT_MAX_LENGTH
-    })
-  });
-
-  const messageSchema = createIoTemplateStringSchema({
-    min: IO_TEMPLATE_MESSAGE_MIN_LENGTH,
-    max: IO_TEMPLATE_MESSAGE_MAX_LENGTH,
-    requiredMessage: t('debtTypeCreate.settings.message.required'),
-    minLengthMessage: t('debtTypeCreate.settings.message.minLength', {
-      min: IO_TEMPLATE_MESSAGE_MIN_LENGTH
-    }),
-    maxLengthMessage: t('debtTypeCreate.settings.message.maxLength', {
-      max: IO_TEMPLATE_MESSAGE_MAX_LENGTH
-    })
-  });
-
-  const schema = z
-    .object({
-      flagMandatoryDueDate: z.boolean().optional(),
-      flagAnonymousFiscalCode: z.boolean().optional(),
-      flagNotifyIo: z.boolean().optional(),
-      ioTemplateSubject: z.string().optional().default(''),
-      ioTemplateMessage: z.string().optional().default('')
-    })
-    .superRefine((data, ctx) => {
-      if (!data.flagNotifyIo) return;
-
-      const result = z
-        .object({
-          ioTemplateSubject: subjectSchema,
-          ioTemplateMessage: messageSchema
-        })
-        .safeParse(data);
-
-      if (!result.success) {
-        result.error.issues.forEach((issue) => ctx.addIssue(issue));
-      }
+  const schema = useMemo(() => {
+    const subjectSchema = createIoTemplateStringSchema({
+      min: IO_TEMPLATE_SUBJECT_MIN_LENGTH,
+      max: IO_TEMPLATE_SUBJECT_MAX_LENGTH,
+      requiredMessage: t('debtTypeCreate.settings.subject.required'),
+      minLengthMessage: t('debtTypeCreate.settings.subject.minLength', {
+        min: IO_TEMPLATE_SUBJECT_MIN_LENGTH
+      }),
+      maxLengthMessage: t('debtTypeCreate.settings.subject.maxLength', {
+        max: IO_TEMPLATE_SUBJECT_MAX_LENGTH
+      })
     });
+
+    const messageSchema = createIoTemplateStringSchema({
+      min: IO_TEMPLATE_MESSAGE_MIN_LENGTH,
+      max: IO_TEMPLATE_MESSAGE_MAX_LENGTH,
+      requiredMessage: t('debtTypeCreate.settings.message.required'),
+      minLengthMessage: t('debtTypeCreate.settings.message.minLength', {
+        min: IO_TEMPLATE_MESSAGE_MIN_LENGTH
+      }),
+      maxLengthMessage: t('debtTypeCreate.settings.message.maxLength', {
+        max: IO_TEMPLATE_MESSAGE_MAX_LENGTH
+      })
+    });
+
+    return z
+      .object({
+        flagMandatoryDueDate: z.boolean().optional(),
+        flagAnonymousFiscalCode: z.boolean().optional(),
+        flagNotifyIo: z.boolean().optional(),
+        ioTemplateSubject: z.string().optional().default(''),
+        ioTemplateMessage: z.string().optional().default('')
+      })
+      .superRefine((data, ctx) => {
+        if (!data.flagNotifyIo) return;
+
+        const result = z
+          .object({
+            ioTemplateSubject: subjectSchema,
+            ioTemplateMessage: messageSchema
+          })
+          .safeParse(data);
+
+        if (!result.success) {
+          result.error.issues.forEach((issue) => ctx.addIssue(issue));
+        }
+      });
+  }, [t]);
 
   const {
     control,
@@ -126,8 +149,6 @@ export const Step2Settings = ({
     'flagAnonymousFiscalCode'
   ];
   const flagNotifyIo = watch('flagNotifyIo');
-  const ioTemplateMessage = watch('ioTemplateMessage');
-  const ioTemplateSubject = watch('ioTemplateSubject');
 
   return (
     <form data-testid="step2-settings">
@@ -286,10 +307,7 @@ export const Step2Settings = ({
                     ]}
                   />
                 </Typography>
-                <AppPreview
-                  subject={ioTemplateSubject}
-                  message={ioTemplateMessage}
-                />
+                <IoTemplatePreview control={control} />
               </Stack>
             )}
           </Stack>
