@@ -214,7 +214,7 @@ describe('ExportFlow', () => {
       mockUseParams.mockReturnValue({ category: 'unknown' });
       const historyBack = vi
         .spyOn(window.history, 'back')
-        .mockImplementation(() => {});
+        .mockImplementation(vi.fn());
 
       render(<ExportFlow />);
 
