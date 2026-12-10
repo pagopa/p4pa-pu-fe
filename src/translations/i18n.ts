@@ -16,6 +16,9 @@ await i18n
   .init({
     detection: DETECTION_OPTIONS,
     fallbackLng: fallbackLang,
+    // i18next 27+ treats an empty translation as missing and falls back to the
+    // key; these keys are intentionally empty (empty input placeholders).
+    returnEmptyString: true,
     resources: {
       it: {
         translation: lang.it.translation

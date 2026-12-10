@@ -182,6 +182,10 @@ export const ExportFlowPage = () => {
       navigate(PageRoutes.TELEMATIC_RECEIPT_EXPORT_OVERVIEW);
     } else if (category === 'conservation') {
       navigate(PageRoutes.CONSERVATION);
+    } else if (category === 'classification') {
+      navigate(PageRoutes.CLASSIFICATION_EXPORT_OVERVIEW);
+    } else {
+      window.history.back()
     }
   };
 

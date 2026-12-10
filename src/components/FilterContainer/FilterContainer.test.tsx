@@ -344,6 +344,24 @@ describe('FilterContainer', () => {
       expect(gridItems).toHaveLength(2);
     });
 
+    it('applies responsive breakpoint widths to items', () => {
+      const items: Array<FilterItem> = [
+        {
+          type: COMPONENT_TYPE.textField,
+          label: 'Field 1',
+          gridWidth: { xs: 12, lg: 2 }
+        }
+      ];
+
+      render(<FilterContainer items={items} />);
+
+      const gridItem = screen
+        .getByTestId('filter-container')
+        .querySelector('.MuiGrid-item');
+      expect(gridItem).toHaveClass('MuiGrid-grid-xs-12');
+      expect(gridItem).toHaveClass('MuiGrid-grid-lg-2');
+    });
+
     it('applies custom sx prop to grid container', () => {
       render(
         <FilterContainer

@@ -13,7 +13,13 @@ import type {
 } from '../../models/Filters';
 import { toEndOfDay, toStartOfDay } from '../../utils/formatters';
 
-import Grid, { type GridOwnProps } from '@mui/material/Grid';
+import Grid, {
+  type GridOwnProps,
+  type RegularBreakpoints
+} from '@mui/material/Grid';
+
+/** Either a single `xs` value or a set of responsive breakpoints. */
+export type FilterGridWidth = GridOwnProps['xs'] | RegularBreakpoints;
 
 export enum COMPONENT_TYPE {
   textField = 'textField',
@@ -68,7 +74,7 @@ type TypeUnion =
   | DateRangeField;
 
 export type FilterItem = TypeUnion & {
-  gridWidth?: number;
+  gridWidth?: FilterGridWidth;
   label: string;
   required?: boolean;
   id?: string;
@@ -289,11 +295,13 @@ const FilterContainer = ({
     <Grid container spacing={2} data-testid="filter-container" sx={sx}>
       {items.map(({ gridWidth, ...item }, index) => {
         const key = `${item.type}-${item.label}-${index}`;
+        const widthProps: RegularBreakpoints =
+          typeof gridWidth === 'object' ? gridWidth : { xs: gridWidth ?? 12 };
 
         return (
           <Grid
             item
-            xs={gridWidth ?? 12}
+            {...widthProps}
             key={key}
             sx={{ display: 'flex', alignItems: 'start', width: '100%' }}
           >

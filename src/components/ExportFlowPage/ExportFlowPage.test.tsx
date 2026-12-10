@@ -210,8 +210,11 @@ describe('ExportFlow', () => {
       expect(new Set(labelledBy).size).toBe(labelledBy.length);
     });
 
-    it('handles unknown category in handleExitButton', () => {
+    it('returns to browser history for an unknown category', () => {
       mockUseParams.mockReturnValue({ category: 'unknown' });
+      const historyBack = vi
+        .spyOn(window.history, 'back')
+        .mockImplementation(vi.fn());
 
       render(<ExportFlow />);
 
@@ -219,6 +222,20 @@ describe('ExportFlow', () => {
       fireEvent.click(exitButton);
 
       expect(mockNavigate).not.toHaveBeenCalled();
+      expect(historyBack).toHaveBeenCalledOnce();
+      historyBack.mockRestore();
+    });
+
+    it('navigates to classification export overview on exit', () => {
+      mockUseParams.mockReturnValue({ category: 'classification' });
+
+      render(<ExportFlow />);
+
+      fireEvent.click(screen.getByTestId('exit-button'));
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        PageRoutes.CLASSIFICATION_EXPORT_OVERVIEW
+      );
     });
 
     it('handles conservation export success', async () => {
