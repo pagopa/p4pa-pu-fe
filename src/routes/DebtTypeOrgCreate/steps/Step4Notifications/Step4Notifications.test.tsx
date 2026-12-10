@@ -139,6 +139,8 @@ describe('Step4Notifications', () => {
 
   it('validates required fields when enableNotifications is true and prevents submission', async () => {
     const onSubmit = vi.fn();
+    const validSubject = 'Oggetto di prova';
+    const validMessage = 'Messaggio di prova '.repeat(5);
 
     renderWithForm(<Step4Notifications />, onSubmit);
 
@@ -173,8 +175,8 @@ describe('Step4Notifications', () => {
     const bodyInput = screen.getByRole('textbox', {
       name: 'debtTypeOrgCreate.notifications.messageBody.label'
     });
-    fireEvent.change(subjectInput, { target: { value: 'Subject' } });
-    fireEvent.change(bodyInput, { target: { value: 'Body text' } });
+    fireEvent.change(subjectInput, { target: { value: validSubject } });
+    fireEvent.change(bodyInput, { target: { value: validMessage } });
 
     fireEvent.click(nextButton);
 
@@ -183,8 +185,8 @@ describe('Step4Notifications', () => {
         {
           flagNotifyIo: true,
           serviceId: 'apikey123',
-          ioTemplateSubject: 'Subject',
-          ioTemplateMessage: 'Body text'
+          ioTemplateSubject: validSubject,
+          ioTemplateMessage: validMessage
         },
         expect.anything()
       );

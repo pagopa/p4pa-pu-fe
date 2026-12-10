@@ -1602,6 +1602,8 @@
       "message": {
         "guide": "Leggi come <0>scrivere i messaggi su app IO</0>",
         "label": "Messaggio",
+        "maxLength": "Il messaggio deve avere al massimo {{max}} caratteri",
+        "minLength": "Il messaggio deve avere almeno {{min}} caratteri",
         "required": "il messaggio é obbligatorio"
       },
       "flagMandatoryDueDate": {
@@ -1616,6 +1618,8 @@
       "subject": {
         "guide": "Leggi come scrivere correttamente il <0>nome di un servizio</0>",
         "label": "Oggetto del messaggio",
+        "maxLength": "L'oggetto del messaggio deve avere al massimo {{max}} caratteri",
+        "minLength": "L'oggetto del messaggio deve avere almeno {{min}} caratteri",
         "placeholder": "Il servizio ti invia comunicazioni in merito alla Tassa sui rifiuti (TARI).",
         "required": "l'oggetto del messaggio é obbligatorio"
       },
@@ -1909,11 +1913,15 @@
       "messageSubject": {
         "label": "Scrivi qui l'oggetto del messaggio",
         "caption": "Leggi come scrivere correttamente il <0>nome di un servizio</0>",
+        "maxLength": "L'oggetto del messaggio deve avere al massimo 120 caratteri",
+        "minLength": "L'oggetto del messaggio deve avere almeno 10 caratteri",
         "required": "Oggetto del messaggio è obbligatorio"
       },
       "messageBody": {
         "label": "Scrivi qui il corpo del messaggio",
         "caption": "Scopri come <0>scrivere un messaggio sull’app IO</0>",
+        "maxLength": "Il corpo del messaggio deve avere al massimo 9900 caratteri",
+        "minLength": "Il corpo del messaggio deve avere almeno 75 caratteri",
         "required": "Corpo del messaggio è obbligatorio"
       }
     },

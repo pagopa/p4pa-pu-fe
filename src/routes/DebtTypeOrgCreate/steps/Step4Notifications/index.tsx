@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import MessageIcon from '@mui/icons-material/Message';
 import Typography from '@mui/material/Typography';
@@ -11,13 +11,19 @@ import type { DebtTypeOrgForm } from '../../types';
 import { AppPreview } from '../../../../components/AppPreview';
 import { theme } from '@pagopa/mui-italia';
 
+const IoTemplatePreview = () => {
+  const { control } = useFormContext<DebtTypeOrgForm>();
+  const subject = useWatch({ control, name: 'ioTemplateSubject' });
+  const message = useWatch({ control, name: 'ioTemplateMessage' });
+
+  return <AppPreview subject={subject} message={message} />;
+};
+
 export const Step4Notifications = () => {
   const { t } = useTranslation();
   const { control, watch } = useFormContext<DebtTypeOrgForm>();
 
   const flagNotifyIo = watch('flagNotifyIo');
-  const ioTemplateSubject = watch('ioTemplateSubject');
-  const ioTemplateMessage = watch('ioTemplateMessage');
 
   return (
     <WizardStepWrapper
@@ -91,10 +97,7 @@ export const Step4Notifications = () => {
                 </Typography>
               </Stack>
             </Stack>
-            <AppPreview
-              subject={ioTemplateSubject}
-              message={ioTemplateMessage}
-            />
+            <IoTemplatePreview />
           </SectionBox>
         </>
       )}
