@@ -15,9 +15,9 @@ import { HiddenDiv } from '../HiddenDiv';
 import { itIT } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid';
 import { styled, useTheme } from '@mui/material/styles';
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+
 const StyledDataGrid = styled(DataGrid)({
   border: 'none !important',
   '& .MuiDataGrid-columnHeader': {
@@ -269,28 +269,31 @@ export const EmptyData = (props: {
   icon?: React.ReactNode;
 }) => {
   const theme = useTheme();
+
   return (
-    <Box
-      sx={{
-        bgcolor: theme.palette.grey[200],
-        padding: 2
-      }}
-    >
-      <Box
-        sx={{
-          bgcolor: theme.palette.background.paper,
-          padding: 2
-        }}
+    <Stack bgcolor={theme.palette.grey[200]} padding={2}>
+      <Stack
+        bgcolor={theme.palette.background.paper}
+        border={`1px solid ${theme.palette.grey[200]}`}
+        padding={2}
+        alignItems="center"
+        gap={1}
         role="region"
       >
-        <Stack alignItems="center" gap={1} textAlign="center">
-          {props.icon && <>{props.icon}</>}
-          <Typography textAlign="center" fontWeight={600} mb={1} component="h2">
-            {props.title}
-          </Typography>
-          <Typography textAlign="center">{props.description}</Typography>
-        </Stack>
-      </Box>
-    </Box>
+        {props.icon && <>{props.icon}</>}
+        <Typography
+          variant="body2"
+          component="h2"
+          fontWeight="600"
+          color="text.secondary"
+        >
+          {props.title}
+        </Typography>
+        <Typography variant="caption" component="p" color="text.secondary">
+          {' '}
+          {props.description}
+        </Typography>
+      </Stack>
+    </Stack>
   );
 };
