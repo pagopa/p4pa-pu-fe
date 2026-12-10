@@ -52,7 +52,7 @@
 "@mui/x-data-grid@7.27.3","MIT","https://github.com/mui/mui-x"
 "@mui/x-date-pickers@7.27.3","MIT","https://github.com/mui/mui-x"
 "@mui/x-internals@7.26.0","MIT","https://github.com/mui/mui-x"
-"@pagopa/mui-italia@2.8.2","MIT","https://github.com/pagopa/mui-italia"
+"@pagopa/mui-italia@2.9.0-RC.2","MIT","https://github.com/pagopa/mui-italia"
 "@popperjs/core@2.11.8","MIT","https://github.com/popperjs/popper-core"
 "@preact/signals-core@1.8.0","MIT","https://github.com/preactjs/signals"
 "@preact/signals-react@2.3.0","MIT","https://github.com/preactjs/signals"
