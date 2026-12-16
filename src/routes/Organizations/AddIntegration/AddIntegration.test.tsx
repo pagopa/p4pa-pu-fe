@@ -8,10 +8,12 @@ import {
 } from '@testing-library/react';
 import { type Control, useController } from 'react-hook-form';
 import { MemoryRouter, useParams } from 'react-router';
+import ThemeProvider from '@mui/material/styles/ThemeProvider';
 
 import { AddIntegration } from '.';
 import utils from '@core/utils';
 import i18n from '@core/translations/i18n';
+import style from '@core/utils/style';
 import type {
   OrganizationApiKey,
   OrganizationApiKeys
@@ -31,7 +33,9 @@ import { IntegrationMode, IntegrationType, PdndOwnerType } from '../enums';
 const render = (ui: React.ReactNode, initialEntry = '/') =>
   testingRender(ui, {
     wrapper: ({ children }) => (
-      <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <ThemeProvider theme={style.theme}>{children}</ThemeProvider>
+      </MemoryRouter>
     )
   });
 
