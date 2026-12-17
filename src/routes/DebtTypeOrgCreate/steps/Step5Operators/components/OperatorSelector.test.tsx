@@ -293,8 +293,7 @@ describe('OperatorSelector component integration', () => {
     });
 
     const checkboxes = screen.getAllByRole('checkbox');
-    // Assuming first checkbox is Select All, second checkbox corresponds to John Doe, third to Jane Smith, etc.
-    const janeCheckbox = checkboxes[2];
+    const janeCheckbox = checkboxes[1];
 
     // Select the non-default operator in the current page.
     fireEvent.click(janeCheckbox);
@@ -309,11 +308,11 @@ describe('OperatorSelector component integration', () => {
     const view = renderWithProviders({ edit: true });
 
     await waitFor(() => {
-      expect(screen.getAllByRole('checkbox')).toHaveLength(4);
+      expect(screen.getAllByRole('checkbox')).toHaveLength(3);
     });
 
     const pageOneCheckboxes = screen.getAllByRole('checkbox');
-    const selectableOperatorOnPageOne = pageOneCheckboxes[2];
+    const selectableOperatorOnPageOne = pageOneCheckboxes[1];
 
     fireEvent.click(selectableOperatorOnPageOne);
 
@@ -327,7 +326,7 @@ describe('OperatorSelector component integration', () => {
       expect(
         screen.getByText(getOperatorDisplayName(pageTwoResponse.content[1]))
       ).toBeInTheDocument();
-      expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+      expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     });
 
     rerenderWithResponse(view, pageOneResponse);
@@ -336,7 +335,7 @@ describe('OperatorSelector component integration', () => {
       expect(
         screen.getByText(getOperatorDisplayName(pageOneResponse.content[1]))
       ).toBeInTheDocument();
-      expect(screen.getAllByRole('checkbox')[2]).toBeChecked();
+      expect(screen.getAllByRole('checkbox')[1]).toBeChecked();
     });
   });
 
@@ -351,7 +350,7 @@ describe('OperatorSelector component integration', () => {
     expect(
       screen.queryByRole('button', { name: 'commons.deleteSelection' })
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('preselects the default operator in create mode', async () => {
@@ -392,7 +391,7 @@ describe('OperatorSelector component integration', () => {
       ).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getAllByRole('checkbox')[2]);
+    fireEvent.click(screen.getAllByRole('checkbox')[1]);
 
     await waitFor(() => {
       expect(getFormState().disabledOperators).toEqual([]);
@@ -418,7 +417,7 @@ describe('OperatorSelector component integration', () => {
     expect(
       screen.queryByRole('button', { name: 'commons.deleteSelection' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('grid')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
   it('preserves the default operator when clearing the selection', async () => {

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../../__tests__/renderers';
 import { GridSelector } from '.';
 
 describe('GridSelector component', () => {
@@ -21,6 +22,7 @@ describe('GridSelector component', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    selectedIds = [1];
   });
 
   it('renders with data and columns', () => {
@@ -54,8 +56,7 @@ describe('GridSelector component', () => {
       />
     );
 
-    // Select the second row by clicking the checkbox
-    const checkboxSecondRow = screen.getAllByRole('checkbox')[2]; // first checkbox is select all
+    const checkboxSecondRow = screen.getAllByRole('checkbox')[1];
     fireEvent.click(checkboxSecondRow);
 
     // Expect onSelectionChange called

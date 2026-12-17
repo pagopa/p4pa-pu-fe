@@ -198,7 +198,8 @@ const CustomDataGrid = <T extends GridValidRowModel>({
     checkboxSelection,
     rowSelectionModel,
     onRowSelectionModelChange,
-    isRowSelectable
+    isRowSelectable,
+    localeText
   } = restProps;
 
   const miColumns: Array<MITableColumn<T>> = (
@@ -331,6 +332,11 @@ const CustomDataGrid = <T extends GridValidRowModel>({
               }
         }
       />
+      {!loading && rows.length === 0 && (
+        <Typography textAlign="center" py={2}>
+          {localeText?.noRowsLabel ?? t('commons.noRows')}
+        </Typography>
+      )}
     </>
   );
 };

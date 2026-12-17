@@ -328,7 +328,7 @@ describe('DebtPositionDetail Component', () => {
     const sectionTitles = screen.getAllByText('Solution Detail');
     expect(sectionTitles.length).toBeGreaterThanOrEqual(3);
 
-    const tables = screen.getAllByRole('grid');
+    const tables = screen.getAllByRole('table');
     expect(tables.length).toBeGreaterThan(0);
   });
 
