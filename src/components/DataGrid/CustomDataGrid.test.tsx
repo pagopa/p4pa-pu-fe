@@ -1,75 +1,93 @@
-import React from 'react';
+import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '../../__tests__/renderers';
 import { i18nTestSetup } from '../../__tests__/i18nTestSetup';
 import utils from '../../utils';
 import CustomDataGrid, { DataGridContainer, EmptyData } from './CustomDataGrid';
 
-type MockSortItem = { field: string; sort?: 'asc' | 'desc' };
-type MockSortModel = Array<MockSortItem>;
-
-type MockDataGridProps = {
+type MockMITableProps = {
   rows: Array<Record<string, unknown>>;
-  columns: Array<{ field: string }>;
-  sortModel?: MockSortModel;
-  onSortModelChange?: (model: MockSortModel) => void;
-  slots?: { pagination?: () => React.ReactNode };
-  localeText?: { noRowsLabel?: string };
-  'aria-label'?: string;
+  columns: Array<{
+    id: string;
+    sortDirection?: 'asc' | 'desc';
+    onSort?: () => void;
+  }>;
+  containerProps?: React.HTMLAttributes<HTMLDivElement>;
+  pagination?: {
+    page: number;
+    onChange: (event: React.MouseEvent, page: number) => void;
+    itemsPerPageOptions: {
+      options: Array<number>;
+      limit: number;
+      onLimitChange: (limit: number) => void;
+    };
+  };
 };
 
-vi.mock('@mui/x-data-grid', async (importOriginal) => {
+vi.mock('@pagopa/mui-italia', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
 
-  const MockDataGrid = React.forwardRef<HTMLDivElement, MockDataGridProps>(
-    (
-      {
-        rows,
-        columns,
-        sortModel,
-        onSortModelChange,
-        slots,
-        localeText,
-        ...rest
-      },
-      ref
-    ) => (
-      <div
-        ref={ref}
-        data-testid="data-grid"
-        aria-label={rest['aria-label']}
-        tabIndex={-1}
-      >
-        <span data-testid="rows-count">{rows.length}</span>
-        <span data-testid="columns-count">{columns.length}</span>
-        <span data-testid="sort-model">{JSON.stringify(sortModel)}</span>
-        <span data-testid="no-rows-label">{localeText?.noRowsLabel}</span>
-        <button
-          type="button"
-          onClick={() => onSortModelChange?.([{ field: 'name', sort: 'asc' }])}
-        >
-          sort-by-name
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            onSortModelChange?.([{ field: 'unknown', sort: 'desc' }])
-          }
-        >
-          sort-by-unknown
-        </button>
-        <button type="button" onClick={() => onSortModelChange?.([])}>
-          clear-sort
-        </button>
-        {slots?.pagination?.()}
-      </div>
-    )
+  const MockMITable = ({
+    rows,
+    columns,
+    containerProps,
+    pagination
+  }: MockMITableProps) => (
+    <div {...containerProps} data-testid="data-grid">
+      <span data-testid="rows-count">{rows.length}</span>
+      <span data-testid="columns-count">{columns.length}</span>
+      <span data-testid="sort-model">
+        {JSON.stringify(
+          columns
+            .filter((column) => column.sortDirection)
+            .map((column) => ({
+              field: column.id,
+              sort: column.sortDirection
+            }))
+        )}
+      </span>
+      <button type="button" onClick={columns[0]?.onSort}>
+        sort-by-name
+      </button>
+      {pagination && (
+        <>
+          <button
+            type="button"
+            aria-label={`vai a risultati di pagina ${pagination.page}`}
+          >
+            {pagination.page}
+          </button>
+          <button
+            type="button"
+            aria-label="vai alla pagina successiva"
+            onClick={(event) => pagination.onChange(event, pagination.page + 1)}
+          >
+            next
+          </button>
+          <select
+            aria-label="risultati per pagina"
+            value={pagination.itemsPerPageOptions.limit}
+            onChange={(event) =>
+              pagination.itemsPerPageOptions.onLimitChange(
+                Number(event.target.value)
+              )
+            }
+          >
+            {pagination.itemsPerPageOptions.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+    </div>
   );
-  MockDataGrid.displayName = 'MockDataGrid';
+  MockMITable.displayName = 'MockMITable';
 
   return {
     ...actual,
-    DataGrid: MockDataGrid
+    MITable: MockMITable
   };
 });
 
@@ -132,18 +150,6 @@ describe('CustomDataGrid', () => {
 
     expect(screen.getByTestId('rows-count')).toHaveTextContent('1');
     expect(screen.getByTestId('columns-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('no-rows-label')).toHaveTextContent(
-      'Nessun risultato trovato'
-    );
-    expect(
-      screen.getByLabelText('Risultati della ricerca in forma tabellare')
-    ).toBeInTheDocument();
-  });
-
-  it('falls back to the total elements for the row count', () => {
-    renderGrid({ totalElements: 7 });
-
-    expect(screen.getByTestId('rows-count')).toHaveTextContent('1');
     expect(
       screen.getByLabelText('Risultati della ricerca in forma tabellare')
     ).toBeInTheDocument();
@@ -236,8 +242,9 @@ describe('CustomDataGrid', () => {
 
     renderGrid();
 
-    fireEvent.mouseDown(screen.getByRole('combobox'));
-    fireEvent.click(screen.getByRole('option', { name: '20' }));
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: '20' }
+    });
     flushAnnouncement();
 
     expect(setSpy).toHaveBeenCalledWith('page=1&size=20');
@@ -262,30 +269,6 @@ describe('CustomDataGrid', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Tabella ordinata per Nome in ordine crescente'
     );
-  });
-
-  it('falls back to the field name when the sorted column is unknown', () => {
-    vi.spyOn(utils.URI, 'set').mockImplementation(() => undefined);
-
-    renderGrid();
-
-    fireEvent.click(screen.getByRole('button', { name: 'sort-by-unknown' }));
-    flushAnnouncement();
-
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Tabella ordinata per unknown in ordine decrescente'
-    );
-  });
-
-  it('announces when the sort is cleared', () => {
-    vi.spyOn(utils.URI, 'set').mockImplementation(() => undefined);
-
-    renderGrid();
-
-    fireEvent.click(screen.getByRole('button', { name: 'clear-sort' }));
-    flushAnnouncement();
-
-    expect(screen.getByRole('status')).toHaveTextContent('Ordinamento rimosso');
   });
 
   it('focuses the results table when the page changes and rows update', () => {
