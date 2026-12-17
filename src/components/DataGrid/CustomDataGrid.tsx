@@ -5,29 +5,17 @@ import type {
   GridValidRowModel,
   GridSortModel
 } from '@mui/x-data-grid';
-import { DataGrid } from '@mui/x-data-grid';
-import { theme } from '@pagopa/mui-italia';
-import CustomPagination from './CustomPagination';
+import type { MITableColumn } from '@pagopa/mui-italia';
+import { MITable } from '@pagopa/mui-italia';
 import utils from '../../utils';
 import { useHashParamsListener } from '../../hooks/useHashParamsListener';
 import { useTranslation } from 'react-i18next';
 import { HiddenDiv } from '../HiddenDiv';
-import { itIT } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid';
-import { styled, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
-const StyledDataGrid = styled(DataGrid)({
-  border: 'none !important',
-  '& .MuiDataGrid-columnHeader': {
-    backgroundColor: theme.palette.grey[200]
-  },
-  '& .MuiDataGrid-columnSeparator': {
-    color: theme.palette.grey[200]
-  },
-  backgroundColor: theme.palette.background.paper
-});
+import Checkbox from '@mui/material/Checkbox';
 
 export type CustomDataGridProps<T extends GridValidRowModel> = {
   rows: Array<T>;
@@ -71,7 +59,7 @@ const CustomDataGrid = <T extends GridValidRowModel>({
     ...hashParams
   } = useHashParamsListener<Record<string, unknown>>(id);
   const [announcement, setAnnouncement] = useState('');
-  const resultsTableRef = useRef<HTMLDivElement | null>(null);
+  const resultsTableRef = useRef<HTMLElement | null>(null);
   const shouldFocusResultsRef = useRef(false);
 
   const { t } = useTranslation();
@@ -139,6 +127,8 @@ const CustomDataGrid = <T extends GridValidRowModel>({
 
   useEffect(() => {
     if (shouldFocusResultsRef.current) {
+      resultsTableRef.current =
+        document.getElementById(`${id}data-results-table`);
       resultsTableRef.current?.focus();
       shouldFocusResultsRef.current = false;
     }
@@ -200,44 +190,144 @@ const CustomDataGrid = <T extends GridValidRowModel>({
     updateHashParams(page, pageSize, newSortModel);
   };
 
+  const {
+    getRowId,
+    loading,
+    sx,
+    hideFooter,
+    checkboxSelection,
+    rowSelectionModel,
+    onRowSelectionModelChange,
+    isRowSelectable
+  } = restProps;
+
+  const miColumns: Array<MITableColumn<T>> = (
+    checkboxSelection
+      ? [{
+          id: '__selection__',
+          header: '',
+          isAction: true,
+          renderCell: (row: T) => {
+            const rowId = getRowId?.(row) ??
+              ((row as Record<string, unknown>).id as string | number | undefined);
+            const selectedIds = new Set(
+              rowSelectionModel as unknown as Array<string | number>
+            );
+            const checked =
+              rowId !== undefined && selectedIds instanceof Set
+                ? selectedIds.has(rowId)
+                : false;
+
+            return (
+              <Checkbox
+                checked={checked}
+                disabled={
+                  isRowSelectable
+                    ? !isRowSelectable({
+                        id: rowId,
+                        row,
+                        columns
+                      } as never)
+                    : false
+                }
+                inputProps={{ 'aria-label': t('commons.tableResults') }}
+                onChange={() => {
+                  if (rowId === undefined) return;
+                  const nextIds = new Set(
+                    selectedIds instanceof Set ? selectedIds : []
+                  );
+                  if (nextIds.has(rowId)) nextIds.delete(rowId);
+                  else nextIds.add(rowId);
+                  onRowSelectionModelChange?.(
+                    Array.from(nextIds),
+                    {} as never
+                  );
+                }}
+              />
+            );
+          }
+        } as MITableColumn<T>]
+      : []
+  ).concat(columns.map((column) => {
+    const currentSort = sortModel.find((sort) => sort.field === column.field);
+
+    return {
+      id: column.field,
+      header: column.headerName || column.field,
+      isAction: column.type === 'actions',
+      align: column.align,
+      minWidth: column.minWidth,
+      maxWidth: column.maxWidth,
+      sortable: column.sortable !== false,
+      sortDirection:
+        currentSort?.sort === 'asc' || currentSort?.sort === 'desc'
+          ? currentSort.sort
+          : undefined,
+      onSort: () => {
+        const nextDirection =
+          currentSort?.sort === 'asc' ? 'desc' : 'asc';
+        handleSortModelChange([
+          { field: column.field, sort: nextDirection }
+        ]);
+      },
+      renderCell: (row) => {
+        const value = (row as Record<string, unknown>)[column.field];
+        if (column.renderCell) {
+          return column.renderCell({
+            id:
+              restProps.getRowId?.(row) ??
+              (row as Record<string, unknown>).id ??
+              '',
+            field: column.field,
+            row,
+            value,
+            column,
+            api: undefined
+          } as never);
+        }
+        return value as React.ReactNode;
+      }
+    };
+  }));
+
   return (
     <>
       <HiddenDiv message={announcement} />
-      <StyledDataGrid
-        paginationMode="server"
-        sortingMode="server"
-        ref={resultsTableRef}
+      <MITable
         rows={rows}
-        columns={columns}
-        pagination
-        sortModel={sortModel}
-        onSortModelChange={handleSortModelChange}
-        hideFooterSelectedRowCount
-        aria-label={t('commons.tableResults')}
-        slotProps={{
-          root: {
-            id: `${id}data-results-table`,
-            tabIndex: tabIndex
-          }
+        columns={miColumns}
+        isLoading={loading}
+        getRowId={(row, index) =>
+          getRowId?.(row) ??
+          ((row as Record<string, unknown>).id as string | number | undefined) ??
+          index
+        }
+        sx={sx}
+        containerProps={{
+          id: `${id}data-results-table`,
+          tabIndex,
+          'aria-label': t('commons.tableResults')
         }}
-        slots={{
-          pagination: () => (
-            <CustomPagination
-              sizePageOptions={pageSizeOptions}
-              defaultPageOption={pageSize}
-              totalPages={totalPages}
-              currentPage={page}
-              onPageChange={handlePageChange}
-              onPageSizeChange={handlePageSizeChange}
-            />
-          )
+        desktopTableProps={{
+          'aria-label': t('commons.tableResults')
         }}
-        localeText={{
-          ...itIT.components.MuiDataGrid.defaultProps.localeText,
-          noRowsLabel: t('commons.noRows')
-        }}
-        {...restProps}
-        rowCount={restProps.rowCount ?? totalElements ?? 0}
+        pagination={
+          hideFooter
+            ? undefined
+            : {
+                count: totalPages,
+                page,
+                onChange: (_event, newPage) =>
+                  handlePageChange(newPage),
+                itemsPerPageOptions: {
+                  options: pageSizeOptions,
+                  limit: pageSize,
+                  onLimitChange: handlePageSizeChange,
+                  label: t('a11y.grid.pageSize'),
+                  locale: 'it'
+                }
+              }
+        }
       />
     </>
   );
@@ -250,7 +340,6 @@ export const DataGridContainer = (props: { children: React.ReactNode }) => {
   return (
     <Grid
       container
-      p={2}
       height="100%"
       sx={{
         bgcolor: theme.palette.grey[200],
