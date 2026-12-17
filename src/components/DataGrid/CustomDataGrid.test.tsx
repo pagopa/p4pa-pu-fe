@@ -5,13 +5,21 @@ import { i18nTestSetup } from '../../__tests__/i18nTestSetup';
 import utils from '../../utils';
 import CustomDataGrid, { DataGridContainer, EmptyData } from './CustomDataGrid';
 
+type MockColumn = {
+  id: string;
+  header: string;
+  isAction?: boolean;
+  sortDirection?: 'asc' | 'desc';
+  sortable?: boolean;
+  onSort?: () => void;
+  renderCell: (row: Record<string, unknown>) => React.ReactNode;
+};
+
 type MockMITableProps = {
   rows: Array<Record<string, unknown>>;
-  columns: Array<{
-    id: string;
-    sortDirection?: 'asc' | 'desc';
-    onSort?: () => void;
-  }>;
+  columns: Array<MockColumn>;
+  isLoading?: boolean;
+  getRowId?: (row: Record<string, unknown>, index: number) => string | number;
   containerProps?: React.HTMLAttributes<HTMLDivElement>;
   pagination?: {
     page: number;
@@ -30,10 +38,16 @@ vi.mock('@pagopa/mui-italia', async (importOriginal) => {
   const MockMITable = ({
     rows,
     columns,
+    isLoading,
+    getRowId,
     containerProps,
     pagination
   }: MockMITableProps) => (
-    <div {...containerProps} data-testid="data-grid">
+    <div
+      {...containerProps}
+      data-testid="data-grid"
+      data-loading={String(isLoading)}
+    >
       <span data-testid="rows-count">{rows.length}</span>
       <span data-testid="columns-count">{columns.length}</span>
       <span data-testid="sort-model">
@@ -49,6 +63,33 @@ vi.mock('@pagopa/mui-italia', async (importOriginal) => {
       <button type="button" onClick={columns[0]?.onSort}>
         sort-by-name
       </button>
+      {columns.map((column) => (
+        <button
+          key={`${column.id}-sort`}
+          type="button"
+          disabled={!column.sortable}
+          aria-label={`sort-${column.id}`}
+          onClick={column.onSort}
+        >
+          {column.header}
+        </button>
+      ))}
+      {rows.map((row, index) => (
+        <div
+          key={getRowId?.(row, index) ?? index}
+          data-testid={`row-${getRowId?.(row, index) ?? index}`}
+        >
+          {columns.map((column) => (
+            <div
+              key={column.id}
+              data-column={column.id}
+              data-action={String(Boolean(column.isAction))}
+            >
+              {column.renderCell(row)}
+            </div>
+          ))}
+        </div>
+      ))}
       {pagination && (
         <>
           <button
@@ -183,6 +224,114 @@ describe('CustomDataGrid', () => {
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
 
+  it('renders primitive and custom-rendered cell values', () => {
+    const renderCell = vi.fn(({ value, id }) => (
+      <span>{`${String(value)}-${String(id)}`}</span>
+    ));
+
+    renderGrid({
+      columns: [
+        { field: 'name', headerName: 'Nome' },
+        {
+          field: 'details',
+          headerName: 'Dettagli',
+          renderCell
+        },
+        {
+          field: 'action',
+          type: 'actions',
+          sortable: false,
+          renderCell: () => <button type="button">apri</button>
+        }
+      ],
+      rows: [{ id: 7, name: 'Mario', details: 'completo' }]
+    });
+
+    expect(screen.getByText('Mario')).toBeInTheDocument();
+    expect(screen.getByText('completo-7')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'apri' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'sort-details' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'sort-action' })).toBeDisabled();
+    expect(renderCell).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 7,
+        field: 'details',
+        value: 'completo'
+      })
+    );
+  });
+
+  it('uses the field name when no column header is provided', () => {
+    renderGrid({ columns: [{ field: 'name' }] });
+
+    expect(screen.getByRole('button', { name: 'sort-name' })).toHaveTextContent(
+      'name'
+    );
+  });
+
+  it('supports adding and removing checkbox selections', () => {
+    const onSelectionChange = vi.fn();
+    const { rerender } = renderGrid({
+      rows: [
+        { id: 1, name: 'Mario' },
+        { id: 2, name: 'Luigi' }
+      ],
+      checkboxSelection: true,
+      rowSelectionModel: [1],
+      onRowSelectionModelChange: onSelectionChange,
+      getRowId: (row) => Number(row.id)
+    });
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes[0]).toBeChecked();
+    expect(checkboxes[1]).not.toBeChecked();
+
+    fireEvent.click(checkboxes[1]);
+    expect(onSelectionChange).toHaveBeenCalledWith([1, 2], {});
+
+    onSelectionChange.mockClear();
+    rerender(
+      <CustomDataGrid
+        rows={[
+          { id: 1, name: 'Mario' },
+          { id: 2, name: 'Luigi' }
+        ]}
+        columns={columns}
+        totalPages={1}
+        checkboxSelection
+        rowSelectionModel={[1, 2]}
+        onRowSelectionModelChange={onSelectionChange}
+      />
+    );
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    expect(onSelectionChange).toHaveBeenCalledWith([2], {});
+  });
+
+  it('disables unselectable rows and ignores rows without an id', () => {
+    const onSelectionChange = vi.fn();
+    renderGrid({
+      rows: [
+        { id: 1, name: 'Mario' },
+        { id: 2, name: 'Luigi' },
+        { name: 'Senza id' }
+      ],
+      checkboxSelection: true,
+      onRowSelectionModelChange: onSelectionChange,
+      isRowSelectable: ({ id }) => id !== 2
+    });
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    expect(onSelectionChange).toHaveBeenCalledWith([1], {});
+
+    onSelectionChange.mockClear();
+    fireEvent.click(checkboxes[1]);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+
+    fireEvent.click(checkboxes[2]);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
   it('reads page, size and sort from the hash params', () => {
     window.history.replaceState(
       {},
@@ -218,6 +367,49 @@ describe('CustomDataGrid', () => {
 
     expect(screen.getByTestId('sort-model')).toHaveTextContent(
       '[{"field":"name","sort":"asc"}]'
+    );
+  });
+
+  it('uses custom defaults when hash pagination is absent', () => {
+    renderGrid({
+      initialPage: 2,
+      initialPageSize: 25,
+      pageSizeOptions: [25, 50]
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'vai a risultati di pagina 2' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('25');
+    expect(screen.getByRole('option', { name: '50' })).toBeInTheDocument();
+  });
+
+  it('hides pagination and forwards loading, id and tab index props', () => {
+    renderGrid({
+      hideFooter: true,
+      loading: true,
+      id: 'payments',
+      tabIndex: 0
+    });
+
+    const grid = screen.getByTestId('data-grid');
+    expect(grid).toHaveAttribute('id', 'paymentsdata-results-table');
+    expect(grid).toHaveAttribute('tabindex', '0');
+    expect(grid).toHaveAttribute('data-loading', 'true');
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('keeps unrelated hash params and prefixes grid params', () => {
+    const setSpy = vi
+      .spyOn(utils.URI, 'set')
+      .mockImplementation(() => undefined);
+    window.history.replaceState({}, '', '#filter=all');
+
+    renderGrid({ id: 'payments' });
+    fireEvent.click(screen.getByRole('button', { name: /pagina successiva/i }));
+
+    expect(setSpy).toHaveBeenCalledWith(
+      'filter=all&paymentspage=2&paymentssize=10'
     );
   });
 
@@ -271,6 +463,24 @@ describe('CustomDataGrid', () => {
     );
   });
 
+  it('toggles an existing ascending sort to descending', () => {
+    const setSpy = vi
+      .spyOn(utils.URI, 'set')
+      .mockImplementation(() => undefined);
+    window.history.replaceState({}, '', '#sortField=name&sortDirection=asc');
+
+    renderGrid();
+    fireEvent.click(screen.getByRole('button', { name: 'sort-name' }));
+    flushAnnouncement();
+
+    expect(setSpy).toHaveBeenCalledWith(
+      'page=1&size=10&sortDirection=desc&sortField=name'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tabella ordinata per Nome in ordine decrescente'
+    );
+  });
+
   it('focuses the results table when the page changes and rows update', () => {
     const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
 
@@ -289,6 +499,14 @@ describe('CustomDataGrid', () => {
 
     expect(focusSpy).toHaveBeenCalled();
     expect(screen.getByTestId('data-grid')).toHaveFocus();
+  });
+
+  it('does not announce applied filters when there are no pages', () => {
+    renderGrid({ totalPages: 0 });
+
+    flushAnnouncement();
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });
 
