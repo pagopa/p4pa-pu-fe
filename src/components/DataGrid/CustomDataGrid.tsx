@@ -270,6 +270,8 @@ const CustomDataGrid = <T extends GridValidRowModel>({
           { field: column.field, sort: nextDirection }
         ]);
       },
+      // DataGrid renderers can validly return different ReactNode variants.
+      // eslint-disable-next-line sonarjs/function-return-type
       renderCell: (row) => {
         const value = (row as Record<string, unknown>)[column.field];
         if (column.renderCell) {
