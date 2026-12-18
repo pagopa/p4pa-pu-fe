@@ -1,21 +1,16 @@
 import type { ReactNode } from 'react';
-import { useId } from 'react';
 
 import type { DialogProps } from '@mui/material/Dialog';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import Typography from '@mui/material/Typography';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import Stack from '@mui/material/Stack';
+import { MIDialog } from '@pagopa/mui-italia';
+import { useTranslation } from 'react-i18next';
 
-import { DialogHeader } from '@core/components/DialogHeader';
+import { DialogFooter, MIDIALOG_SX } from '@core/components/DialogLayout';
 
 type BaseDialogProps = {
   open: boolean;
   onClose: () => void;
-  title: ReactNode;
-  description?: ReactNode;
+  title: string;
+  description?: string;
   children: ReactNode;
   actions?: ReactNode;
   maxWidth?: DialogProps['maxWidth'];
@@ -30,41 +25,24 @@ export const BaseDialog = ({
   actions,
   maxWidth = 'sm'
 }: BaseDialogProps) => {
-  const titleId = useId();
-  const descriptionId = useId();
+  const { t } = useTranslation();
 
   return (
-    <Dialog
+    <MIDialog
       open={open}
       onClose={onClose}
       fullWidth
       maxWidth={maxWidth}
-      aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
-      sx={{ padding: 3 }}
+      title={title}
+      description={description}
+      closeButtonAriaLabel={t('commons.closeDialog')}
+      onCloseButtonClick={onClose}
+      renderFooter={
+        actions ? <DialogFooter>{actions}</DialogFooter> : undefined
+      }
+      sx={MIDIALOG_SX}
     >
-      <DialogTitle component="div">
-        <Stack gap={1}>
-          <DialogHeader id={titleId} title={title} onClose={onClose} />
-          {description && (
-            <Typography
-              id={descriptionId}
-              variant="body2"
-              color="text.secondary"
-            >
-              {description}
-            </Typography>
-          )}
-        </Stack>
-      </DialogTitle>
-
-      <DialogContent>{children}</DialogContent>
-
-      {actions && (
-        <DialogActions sx={{ padding: 3, paddingTop: 0 }}>
-          {actions}
-        </DialogActions>
-      )}
-    </Dialog>
+      {children ? children : undefined}
+    </MIDialog>
   );
 };

@@ -2,15 +2,12 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
+import DialogContentText from '@mui/material/DialogContentText';
+import { MIDialog } from '@pagopa/mui-italia';
 
-import { DialogHeader } from '@core/components/DialogHeader';
+import { DialogFooter, MIDIALOG_SX } from '@core/components/DialogLayout';
 
 export type GenericDialogProps = {
   open: boolean;
@@ -44,32 +41,25 @@ const GenericDialog = ({
   'data-testid': testId
 }: GenericDialogProps) => {
   const { t } = useTranslation();
-  const generatedTitleId = useId();
-  const generatedDescriptionId = useId();
-  const titleId = ariaLabelledby ?? generatedTitleId;
-  const descriptionId = ariaDescribedby ?? generatedDescriptionId;
+  const descriptionId = useId();
   confirmLabel = confirmLabel ?? t('commons.confirm');
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth={fullWidth}
-      data-testid={testId}
-      aria-describedby={
-        ariaDescribedby ?? (message ? descriptionId : undefined)
-      }
-      aria-labelledby={titleId}
-    >
-      <DialogTitle component="div" sx={{ px: 4, pt: 4 }}>
-        <DialogHeader id={titleId} title={title} onClose={onClose} />
-      </DialogTitle>
-      <DialogContent sx={{ px: 4 }}>
-        {message && (
+
+  const isStringMessage = typeof message === 'string';
+  const hasElementMessage = !isStringMessage && Boolean(message);
+
+  const content =
+    hasElementMessage || children ? (
+      <>
+        {hasElementMessage && (
           <DialogContentText id={descriptionId}>{message}</DialogContentText>
         )}
         {children}
-      </DialogContent>
-      <DialogActions sx={{ px: 4, pb: 3 }}>
+      </>
+    ) : undefined;
+
+  const footer =
+    cancelLabel || confirmLabel ? (
+      <>
         {cancelLabel && (
           <Button
             onClick={onClose}
@@ -96,8 +86,29 @@ const GenericDialog = ({
             {confirmLabel}
           </Button>
         )}
-      </DialogActions>
-    </Dialog>
+      </>
+    ) : undefined;
+
+  return (
+    <MIDialog
+      open={open}
+      onClose={onClose}
+      fullWidth={fullWidth}
+      title={title}
+      description={isStringMessage ? message : undefined}
+      closeButtonAriaLabel={t('commons.closeDialog')}
+      onCloseButtonClick={onClose}
+      renderFooter={footer ? <DialogFooter>{footer}</DialogFooter> : undefined}
+      sx={MIDIALOG_SX}
+      data-testid={testId}
+      aria-describedby={
+        ariaDescribedby ??
+        (!isStringMessage && message ? descriptionId : undefined)
+      }
+      aria-labelledby={ariaLabelledby}
+    >
+      {content}
+    </MIDialog>
   );
 };
 
