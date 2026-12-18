@@ -128,7 +128,7 @@ describe('AllOrganizations', () => {
   it('renders data rows correctly', async () => {
     render(<AllOrganizations />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(within(grid).getAllByText('IPA001').length).toBeGreaterThan(0);
       expect(
         within(grid).getAllByText('Azienda ULSS n.7 PEDEMONTANA').length
@@ -158,12 +158,12 @@ describe('AllOrganizations', () => {
     render(<AllOrganizations />);
 
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       const arrowButtons = within(grid).getAllByTestId('ChevronRightIcon');
       expect(arrowButtons.length).toBeGreaterThan(0);
     });
 
-    const grid = screen.getByRole('grid');
+    const grid = screen.getByRole('table');
     const arrowButtons = within(grid).getAllByTestId('ChevronRightIcon');
     fireEvent.click(arrowButtons[0]);
 
@@ -185,7 +185,7 @@ describe('AllOrganizations', () => {
 
     render(<AllOrganizations />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(grid).toBeInTheDocument();
       // Check that no data rows are present
       expect(within(grid).queryByText('IPA001')).not.toBeInTheDocument();

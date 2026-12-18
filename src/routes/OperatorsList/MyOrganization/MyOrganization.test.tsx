@@ -111,7 +111,7 @@ describe('MyOrganization', () => {
   it('renders data rows correctly', async () => {
     render(<MyOrganization />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(within(grid).getAllByText('100').length).toBeGreaterThan(0);
       expect(within(grid).getAllByText('Carla Danti').length).toBeGreaterThan(
         0
@@ -149,12 +149,12 @@ describe('MyOrganization', () => {
     render(<MyOrganization />);
 
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       const arrowButtons = within(grid).getAllByTestId('ChevronRightIcon');
       expect(arrowButtons.length).toBeGreaterThan(0);
     });
 
-    const grid = screen.getByRole('grid');
+    const grid = screen.getByRole('table');
     const arrowButtons = within(grid).getAllByTestId('ChevronRightIcon');
     fireEvent.click(arrowButtons[0]);
 
@@ -181,7 +181,7 @@ describe('MyOrganization', () => {
 
     render(<MyOrganization />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(grid).toBeInTheDocument();
       // Check that no data rows are present
       expect(within(grid).queryByText('Carla Danti')).not.toBeInTheDocument();
@@ -210,7 +210,7 @@ describe('MyOrganization', () => {
     render(<MyOrganization />);
 
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(within(grid).getAllByText('100').length).toBeGreaterThan(0);
       expect(within(grid).getAllByText('Carla Danti').length).toBeGreaterThan(
         0
@@ -282,7 +282,7 @@ describe('MyOrganization', () => {
     render(<MyOrganization />);
 
     await waitFor(() => {
-      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByRole('table')).toBeInTheDocument();
     });
     expect(screen.queryByText('Carla Danti')).not.toBeInTheDocument();
   });
@@ -309,7 +309,7 @@ describe('MyOrganization', () => {
 
     render(<MyOrganization />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(within(grid).getAllByText('999').length).toBeGreaterThan(0);
       expect(within(grid).getAllByText('-').length).toBeGreaterThan(0);
     });

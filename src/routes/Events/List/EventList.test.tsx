@@ -266,7 +266,7 @@ describe('EventList', () => {
       render(<EventList />);
 
       await waitFor(() => {
-        expect(screen.getByRole('grid')).toBeInTheDocument();
+        expect(screen.getByRole('table')).toBeInTheDocument();
       });
     });
 
@@ -283,7 +283,7 @@ describe('EventList', () => {
       render(<EventList />);
 
       await waitFor(() => {
-        expect(screen.getByRole('grid')).toBeInTheDocument();
+        expect(screen.getByRole('table')).toBeInTheDocument();
       });
     });
 
@@ -681,7 +681,7 @@ describe('EventList', () => {
 
       render(<EventList />);
 
-      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByRole('table')).toBeInTheDocument();
     });
 
     it('should handle correctly when data is completely undefined', () => {
