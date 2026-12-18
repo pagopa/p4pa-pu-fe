@@ -45,6 +45,17 @@ const GenericDialog = ({
   confirmLabel = confirmLabel ?? t('commons.confirm');
 
   const isStringMessage = typeof message === 'string';
+  const hasElementMessage = !isStringMessage && Boolean(message);
+
+  const content =
+    hasElementMessage || children ? (
+      <>
+        {hasElementMessage && (
+          <DialogContentText id={descriptionId}>{message}</DialogContentText>
+        )}
+        {children}
+      </>
+    ) : undefined;
 
   const footer =
     cancelLabel || confirmLabel ? (
@@ -96,10 +107,7 @@ const GenericDialog = ({
       }
       aria-labelledby={ariaLabelledby}
     >
-      {!isStringMessage && message && (
-        <DialogContentText id={descriptionId}>{message}</DialogContentText>
-      )}
-      {children}
+      {content}
     </MIDialog>
   );
 };

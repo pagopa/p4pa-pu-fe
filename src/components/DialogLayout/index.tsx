@@ -10,7 +10,10 @@ import DialogActions from '@mui/material/DialogActions';
  */
 export const MIDIALOG_SX = {
   '& .MuiDialog-paper': { borderRadius: '16px' },
-  '& .MuiDialogTitle-root': { pr: 8 }
+  '& .MuiDialogTitle-root': { pr: 8 },
+  // `MIDialog` renders `DialogContent` whenever `description` is set, even
+  // without children; hide it when empty so it does not take up space.
+  '& .MuiDialogContent-root:empty': { display: 'none' }
 };
 
 type DialogFooterProps = {

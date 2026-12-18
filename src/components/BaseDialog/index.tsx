@@ -42,7 +42,7 @@ export const BaseDialog = ({
       }
       sx={MIDIALOG_SX}
     >
-      {children}
+      {children ? children : undefined}
     </MIDialog>
   );
 };
