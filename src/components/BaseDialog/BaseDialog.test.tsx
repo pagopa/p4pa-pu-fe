@@ -64,6 +64,35 @@ describe('BaseDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('does not render an empty dialog content area when there is no content', () => {
+    render(
+      <BaseDialog open onClose={onClose} title="Dialog title">
+        {false}
+      </BaseDialog>
+    );
+
+    expect(
+      document.querySelector('.MuiDialogContent-root')
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides the empty dialog content area when only a description is provided', () => {
+    render(
+      <BaseDialog
+        open
+        onClose={onClose}
+        title="Dialog title"
+        description="Dialog description"
+      >
+        {false}
+      </BaseDialog>
+    );
+
+    const dialogContent = document.querySelector('.MuiDialogContent-root');
+    expect(dialogContent).toBeEmptyDOMElement();
+    expect(dialogContent).not.toBeVisible();
+  });
+
   it('keeps the close button and description out of the heading', () => {
     render(
       <BaseDialog

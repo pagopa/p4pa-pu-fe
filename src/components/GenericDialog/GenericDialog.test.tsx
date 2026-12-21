@@ -116,6 +116,27 @@ describe('GenericDialog', () => {
     expect(dialog).toHaveAttribute('aria-describedby', messageId);
   });
 
+  it('does not display an empty dialog content area when there is no content', () => {
+    render(<GenericDialog {...defaultProps} />);
+
+    const dialogContent = document.querySelector('.MuiDialogContent-root');
+    expect(dialogContent).toBeEmptyDOMElement();
+    expect(dialogContent).not.toBeVisible();
+  });
+
+  it('renders dialog content when children are provided', () => {
+    render(
+      <GenericDialog {...defaultProps} message={undefined}>
+        <span>Custom content</span>
+      </GenericDialog>
+    );
+
+    expect(
+      document.querySelector('.MuiDialogContent-root')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Custom content')).toBeInTheDocument();
+  });
+
   it('renders only confirm button when no cancelLabel is provided', () => {
     const testId = 'confirm-only-dialog';
     const propsWithoutCancel = { ...defaultProps, cancelLabel: undefined };

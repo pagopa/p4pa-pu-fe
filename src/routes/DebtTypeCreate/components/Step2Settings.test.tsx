@@ -1,13 +1,22 @@
 import {
-  render,
+  render as testingRender,
   screen,
   fireEvent,
   waitFor,
   within
 } from '@testing-library/react';
+import ThemeProvider from '@mui/material/styles/ThemeProvider';
 import { vi } from 'vitest';
 import { Step2Settings } from './Step2Settings';
+import style from '@core/utils/style';
 import type { DebtPositionTypeRequestBody } from '../../../../generated/core/data-contracts';
+
+const render = (ui: React.ReactNode) =>
+  testingRender(ui, {
+    wrapper: ({ children }) => (
+      <ThemeProvider theme={style.theme}>{children}</ThemeProvider>
+    )
+  });
 
 describe('Step2Settings', () => {
   const mockSetData = vi.fn();
