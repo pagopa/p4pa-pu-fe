@@ -305,7 +305,7 @@ const CustomDataGrid = <T extends GridValidRowModel>({
           ((row as Record<string, unknown>).id as string | number | undefined) ??
           index
         }
-        sx={sx}
+        sx={{ ...sx, '.MuiInputBase-root': { width: 100 } }}
         containerProps={{
           id: `${id}data-results-table`,
           tabIndex,
