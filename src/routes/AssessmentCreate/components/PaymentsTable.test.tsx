@@ -164,7 +164,7 @@ describe('PaymentsTable', () => {
     render(<PaymentsTable {...baseProps} />);
 
     const checkboxes = screen.getAllByRole('checkbox');
-    fireEvent.click(checkboxes[1]);
+    fireEvent.click(checkboxes[0]);
 
     await waitFor(() => {
       expect(baseProps.onSelectionChange).toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe('PaymentsTable', () => {
     render(<PaymentsTable {...baseProps} selectedIuds={['test-iud-1']} />);
 
     const checkboxes = screen.getAllByRole('checkbox');
-    expect(checkboxes[1]).toBeChecked();
+    expect(checkboxes[0]).toBeChecked();
   });
 
   it('opens detail page in new tab when action button clicked', () => {
@@ -195,11 +195,7 @@ describe('PaymentsTable', () => {
 
     render(<PaymentsTable {...baseProps} />);
 
-    const actionCell = screen.getByRole('gridcell', { name: '' });
-    const button = actionCell.querySelector('button');
-    if (button) {
-      fireEvent.click(button);
-    }
+    fireEvent.click(screen.getByRole('button', { name: 'commons.detail' }));
 
     expect(mockWindowOpen).toHaveBeenCalledTimes(1);
     expect(mockWindowOpen).toHaveBeenCalledWith(
@@ -226,6 +222,6 @@ describe('PaymentsTable', () => {
   it('renders loading spinner when isLoading is true', () => {
     render(<PaymentsTable {...baseProps} isLoading={true} />);
 
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
   });
 });

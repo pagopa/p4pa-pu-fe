@@ -5,9 +5,6 @@ export const GRADIENT_PLACEHOLDER =
 export const GRADIENT_BACKGROUND = '/assets/gradient_bg.webp';
 
 export const styles: Record<string, CSSProperties> = {
-  dialogTitle: {
-    paddingBottom: 0
-  },
   infoButton: {
     padding: 0
   },

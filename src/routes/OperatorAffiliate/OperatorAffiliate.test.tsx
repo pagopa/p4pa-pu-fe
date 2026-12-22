@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../../__tests__/renderers';
 import { OperatorAffiliate } from '.'; // Adjust import path if needed
 import * as router from 'react-router';
 import * as debtPositionTypesHook from '../../hooks/useDebtPositionTypesByOrg';
@@ -157,8 +158,8 @@ describe('OperatorAffiliate component', () => {
 
     // Select one debt position by clicking first checkbox
     const checkboxes = screen.getAllByRole('checkbox');
-    if (checkboxes.length > 1) {
-      fireEvent.click(checkboxes[1]);
+    if (checkboxes.length > 0) {
+      fireEvent.click(checkboxes[0]);
     }
 
     fireEvent.click(screen.getByText('commons.affiliate'));

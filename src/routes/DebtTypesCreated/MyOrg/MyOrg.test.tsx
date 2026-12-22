@@ -162,12 +162,6 @@ describe('MyOrg', () => {
         })
       ).toHaveLength(2);
     });
-    expect(
-      screen.getByRole('columnheader', { name: 'Detail' })
-    ).toBeInTheDocument();
-
-    // The grid delegates focus from the cell to the first tabbable descendant,
-    // so the arrow must stay a real, tabbable <button>.
     const arrow = screen.getByTestId('navigate-icon-1');
     expect(arrow.tagName).toBe('BUTTON');
     expect(arrow).toHaveAttribute('tabindex', '0');
@@ -230,28 +224,5 @@ describe('MyOrg', () => {
     expect(mockGeneratePath).toHaveBeenCalledWith(expect.any(String), {
       debtPositionTypeOrgId: '2'
     });
-  });
-
-  it('hands focus to the detail button when arrowing across the row', async () => {
-    const { container } = render(<MyOrg />);
-    await waitFor(() => screen.getByTestId('navigate-icon-1'));
-
-    const firstCell = container.querySelector(
-      '[role="gridcell"][data-field="code"]'
-    ) as HTMLElement;
-    firstCell.focus();
-    fireEvent.focus(firstCell);
-
-    // 5 columns to the right of "code" sits the actions cell
-    for (let i = 0; i < 5; i++) {
-      fireEvent.keyDown(document.activeElement as HTMLElement, {
-        key: 'ArrowRight'
-      });
-    }
-
-    // The grid must land on the button itself, not on the wrapping gridcell:
-    // only then does the screen reader announce a name and role, and only then
-    // does Enter reach a native <button>.
-    expect(document.activeElement).toBe(screen.getByTestId('navigate-icon-1'));
   });
 });

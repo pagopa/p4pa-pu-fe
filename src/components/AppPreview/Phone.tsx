@@ -1,20 +1,17 @@
 import type React from 'react';
-import { useId } from 'react';
-import { LazyBackground } from '../LazyBackground';
 import { useTranslation } from 'react-i18next';
+import { LazyBackground } from '../LazyBackground';
 import {
   GRADIENT_BACKGROUND,
   GRADIENT_PLACEHOLDER,
   styles
 } from './Phone.styles';
 
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import { MIDialog } from '@pagopa/mui-italia';
 
-import { DialogHeader } from '@core/components/DialogHeader';
+import { MIDIALOG_SX } from '@core/components/DialogLayout';
 
 type PhoneProps = {
   open: boolean;
@@ -24,27 +21,20 @@ type PhoneProps = {
 
 export const Phone = ({ children, open, onClose }: PhoneProps) => {
   const { t } = useTranslation();
-  const titleId = useId();
-  const contentId = useId();
 
   return (
-    <Dialog
+    <MIDialog
       open={open}
       onClose={onClose}
       fullWidth
-      aria-labelledby={titleId}
-      aria-describedby={contentId}
+      title={t('appPreview.title')}
+      description={t('appPreview.messageInfo')}
+      closeButtonAriaLabel={t('commons.closeDialog')}
+      onCloseButtonClick={onClose ?? (() => undefined)}
       data-testid="phone-dialog"
+      sx={MIDIALOG_SX}
     >
-      <DialogTitle component="div" sx={styles.dialogTitle}>
-        <DialogHeader
-          id={titleId}
-          title={t('appPreview.title')}
-          onClose={onClose}
-        />
-        <Typography variant="body2">{t('appPreview.messageInfo')}</Typography>
-      </DialogTitle>
-      <DialogContent id={contentId} sx={styles.dialogContent}>
+      <Box sx={styles.dialogContent}>
         <LazyBackground
           src={GRADIENT_BACKGROUND}
           placeholder={GRADIENT_PLACEHOLDER}
@@ -54,7 +44,7 @@ export const Phone = ({ children, open, onClose }: PhoneProps) => {
             <Stack sx={styles.phone}>{children}</Stack>
           </Stack>
         </LazyBackground>
-      </DialogContent>
-    </Dialog>
+      </Box>
+    </MIDialog>
   );
 };
