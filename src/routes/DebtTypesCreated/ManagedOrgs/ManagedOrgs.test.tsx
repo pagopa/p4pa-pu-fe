@@ -128,7 +128,7 @@ describe('ManagedOrgs', () => {
   it('renders data rows correctly', async () => {
     render(<ManagedOrgs />);
     await waitFor(() => {
-      const grid = screen.getByRole('grid');
+      const grid = screen.getByRole('table');
       expect(within(grid).getAllByText('IPA001').length).toBeGreaterThan(0);
       expect(
         within(grid).getAllByText('Organization 1').length

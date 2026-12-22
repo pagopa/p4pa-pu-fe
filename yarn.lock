@@ -1636,7 +1636,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pagopa/mui-italia@npm:^2.9.0-RC.2":
+"@pagopa/mui-italia@npm:v2.9.0-RC.2":
   version: 2.9.0-RC.2
   resolution: "@pagopa/mui-italia@npm:2.9.0-RC.2"
   dependencies:
@@ -7532,7 +7532,7 @@ __metadata:
     "@mui/material": "npm:^5.15.15"
     "@mui/x-data-grid": "npm:^7.23.5"
     "@mui/x-date-pickers": "npm:^7.26.0"
-    "@pagopa/mui-italia": "npm:^2.9.0-RC.2"
+    "@pagopa/mui-italia": "npm:v2.9.0-RC.2"
     "@preact/signals-react": "npm:^2.2.0"
     "@tanstack/react-query": "npm:^5.107.1"
     "@testing-library/dom": "npm:^10.4.2"
