@@ -4,6 +4,8 @@ This application is the web frontend of the **Piattaforma Unitaria** product.
 
 See [p4pa-doc](https://github.com/pagopa/p4pa-doc) for further documentation.
 
+Contributing: code conventions are in [AGENTS.md](AGENTS.md), domain vocabulary in [GLOSSARY.md](GLOSSARY.md), architectural decisions in [docs/adr/](docs/adr/).
+
 ## 🧱 Role
 
 - Back-office web application for public administrations and their intermediaries:
