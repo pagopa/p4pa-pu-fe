@@ -4,7 +4,7 @@ This application is the web frontend of the **Piattaforma Unitaria** product.
 
 See [p4pa-doc](https://github.com/pagopa/p4pa-doc) for further documentation.
 
-Contributing: code conventions are in [AGENTS.md](AGENTS.md), domain vocabulary in [GLOSSARY.md](GLOSSARY.md), architectural decisions in [docs/adr/](docs/adr/).
+Contributing: code conventions are in [AGENTS.md](AGENTS.md), domain vocabulary in [GLOSSARY.md](GLOSSARY.md), architectural decisions in [docs/adr/](docs/adr/), planned refactoring tasks in [docs/tasks/](docs/tasks/).
 
 ## 🧱 Role
 
