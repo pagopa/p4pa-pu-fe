@@ -5,11 +5,11 @@ Brownfield codebase: apply these rules to new and touched code, and leave unrela
 ## Perimeter
 
 - `generated/` is the source of truth for the backend contract. It is git-ignored and rebuilt by `yarn generate`; change it only through `scripts/` ([ADR-0004](docs/adr/0004-generated-contract-is-source-of-truth.md)).
-- `src/extra/**` belongs to another team and is outside every rule below; contact its owners before editing it. The core touches it only through `@extra/index`, and extra consumes core modules as a public surface ([ADR-0003](docs/adr/0003-extra-boundary-and-core-surface.md)).
+- `src/extra/**` is produced by other teams and loaded when needed, but it is part of the app: build, typecheck, lint, tests, coverage and every rule below apply to it like to the core. Changes to a package go through its owning team. The core touches `extra` only through `@extra/index` (and works when it is absent), and extra consumes core modules as a public surface ([ADR-0003](docs/adr/0003-extra-boundary-and-core-surface.md)).
 
 ## Layering
 
-`routes → components / hooks → api → utils → generated`. Each layer imports only from layers to its right; `components/` and `hooks/` never import `routes/`, and routes never import other routes. Cross-route sharing goes through `components/` or `hooks/`.
+`routes → components / hooks → api → utils → generated`. Each layer imports only from layers to its right; `components/` and `hooks/` never import `routes/`, and routes never import other routes. Cross-route sharing goes through `components/` or `hooks/`. An extra package follows the same layout inside its own `src/` (with `pages/` in the role of `routes/`) and may import the core freely.
 
 ## Data access ([ADR-0001](docs/adr/0001-single-api-seam.md))
 

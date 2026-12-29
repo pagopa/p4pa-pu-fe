@@ -8,11 +8,12 @@ Status: accepted
 
 ## Decision
 
-- `src/extra/**` is third-party code: not edited here, excluded from the rules in `AGENTS.md`, and excluded from the coverage threshold (its tests still run).
+- `src/extra/**` is produced by other teams and loaded when needed, but it is part of the app. Build, typecheck, lint, tests, coverage and the architecture rules of `AGENTS.md` apply to it like to the core, with its existing violations in the ESLint baseline. Changes to a package go through its owning team; the core does not depend on its presence (it typechecks without it).
+- Inside a package, `src/api`, `hooks`, `utils` and `pages` follow the core layering (`pages` plays the role of `routes`).
 - The core imports from `extra` only through `@extra/index`; ESLint enforces this.
 - The core modules that extra imports are a stable contract. A move or rename leaves a re-export at the old path, with a ticket to remove it once the other team migrates.
 - The current surface is read from `grep -rhoE "from '@core/[^']*'" src/extra | sort -u`, not copied into a list that goes stale.
-- The safety net is `typecheck.yml` plus extra's tests, both already in CI.
+- The safety net is `typecheck.yml` plus extra's tests, both already in CI. A core change that breaks extra breaks the installed app, so it is fixed in the same PR.
 - Extra's imports into the core follow the same surface; this direction is a convention agreed with the other team, not a lint rule.
 
 ## Consequences

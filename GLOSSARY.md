@@ -13,25 +13,25 @@ Domain terms use the Italian name from the UI, with the English name used in cod
 | Posizione debitoria       | Debt position             | Amount owed to an Organization, made of installments.                                                                          |
 | Rata                      | Installment               | Single payable part of a Debt position.                                                                                        |
 | Beneficiario              | Beneficiary               | Party that receives the payment of an Installment.                                                                             |
-| Tipologia di debito       | Debt type                 | Catalog category of what is owed; a Debt type org is a Debt type enabled for an Organization.                   |
-| Pagamento spontaneo       | Spontaneous form          | Payment started by the debtor without a prior Debt position.                                                    |
+| Tipologia di debito       | Debt type                 | Catalog category of what is owed; a Debt type org is a Debt type enabled for an Organization.                                  |
+| Pagamento spontaneo       | Spontaneous form          | Payment started by the debtor without a prior Debt position.                                                                   |
 | Accertamento              | Assessment                | Accounting record of revenue to be collected, with code and description per chapter; has its own registry.                     |
-| Anagrafica                | Registry                  | Reference data.                                                                             |
+| Anagrafica                | Registry                  | Reference data.                                                                                                                |
 | Ricevuta telematica       | Telematic receipt         | Receipt of a payment made through pagoPA.                                                                                      |
 | Tesoreria                 | Treasury                  | Treasury data imported for reconciliation.                                                                                     |
 | Classificazione           | Classification            | Result of reconciling payments with treasury data; can be exported.                                                            |
 | Rendicontazione           | Reporting                 | Payments reporting flows and their detail.                                                                                     |
-| Tassonomia                | Taxonomy                  | Official collection taxonomy used to classify Debt types .                                                       |
-| Conservazione             | Conservation              | Long-term preservation of documents.                                                                            |
+| Tassonomia                | Taxonomy                  | Official collection taxonomy used to classify Debt types .                                                                     |
+| Conservazione             | Conservation              | Long-term preservation of documents.                                                                                           |
 | Flusso                    | Flow                      | File-based import or export run, uploaded and downloaded through p4pa-fileshare.                                               |
-| Client SIL / Servizio SIL | ClientSil / OrgSilService | Clients and services of the organization's local information system (SIL) that call the platform.               |
+| Client SIL / Servizio SIL | ClientSil / OrgSilService | Clients and services of the organization's local information system (SIL) that call the platform.                              |
 
 ## Systems
 
 - **BFF**: [p4pa-pu-bff](https://github.com/pagopa/p4pa-pu-bff), the only backend this app calls for domain data.
 - **Fileshare**: [p4pa-fileshare](https://github.com/pagopa/p4pa-fileshare), file upload and download for Flows.
 - **Selfcare**: identity provider; its id token is exchanged for an access token through the BFF.
-- **Extra module**: extension in `src/extra/` owned by another team.
+- **Extra module**: extension in `src/extra/` owned by another team and shipped with the app when present.
 
 ## Architecture
 

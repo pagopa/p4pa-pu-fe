@@ -34,7 +34,7 @@
 
 - [ ] My change requires a change to the documentation.
 - [ ] I have updated the documentation accordingly.
-- [ ] No `apiClient` or `@generated/*/client` import outside `src/api/**`, and no edits to `generated/` or `src/extra/**`.
+- [ ] No `apiClient` or `@generated/*/client` import outside `src/api/**` (or an extra package's `src/api`), and no edits to `generated/`.
 - [ ] No new file over 400 lines; new domain logic sits in its feature folder (see [AGENTS.md](../AGENTS.md)).
 - [ ] New or changed behaviour is tested through the module's public interface.
 - [ ] If I moved or renamed a core module imported by `src/extra`, I left a re-export and opened a removal ticket.
