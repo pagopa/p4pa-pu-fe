@@ -527,6 +527,84 @@ describe('CustomDataGrid', () => {
     expect(screen.getByTestId('data-grid')).toHaveFocus();
   });
 
+  it('supports value getters and formatters', () => {
+    renderGrid({
+      columns: [
+        {
+          field: 'computed',
+          headerName: 'Computed',
+          valueGetter: (_value, row) => `computed-${row.name}`,
+          valueFormatter: ({ value }) => `formatted-${value}`
+        }
+      ]
+    });
+
+    expect(screen.getByText('formatted-computed-Mario')).toBeInTheDocument();
+  });
+
+  it('handles numeric and string max widths and fixed-width layouts', () => {
+    renderGrid({
+      columns: [
+        { field: 'name', maxWidth: 120 },
+        {
+          field: 'code',
+          maxWidth: '140px' as never,
+          flex: 1
+        },
+        { field: 'fixed', width: 80 },
+        { field: 'minimum', minWidth: 60 }
+      ]
+    });
+
+    expect(screen.getByText('Mario')).toBeInTheDocument();
+  });
+
+  it('computes flex columns alongside fixed widths and action flex', () => {
+    renderGrid({
+      columns: [
+        { field: 'name', flex: 1 },
+        { field: 'code', flex: 0.5, width: 90 },
+        { field: 'action', type: 'actions', flex: 0.2, renderCell: () => 'a' }
+      ]
+    });
+
+    expect(screen.getByText('Mario')).toBeInTheDocument();
+  });
+
+  it('computes flex columns without fixed widths', () => {
+    renderGrid({ columns: [{ field: 'name', flex: 1 }] });
+
+    expect(screen.getByText('Mario')).toBeInTheDocument();
+  });
+
+  it('handles fixed-width actions and checkbox selection layouts', () => {
+    renderGrid({
+      columns: [
+        { field: 'name', width: 120 },
+        { field: 'action', type: 'actions', width: 48, renderCell: () => 'a' }
+      ],
+      checkboxSelection: true,
+      rows: [{ id: 1, name: 'Mario' }]
+    });
+
+    expect(screen.getByText('Mario')).toBeInTheDocument();
+  });
+
+  it('uses the field name when sorting a column without a header', () => {
+    const setSpy = vi
+      .spyOn(utils.URI, 'set')
+      .mockImplementation(() => undefined);
+
+    renderGrid({ columns: [{ field: 'name', headerName: '' }] });
+    fireEvent.click(screen.getByRole('button', { name: 'sort-name' }));
+    flushAnnouncement();
+
+    expect(setSpy).toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tabella ordinata per name in ordine crescente'
+    );
+  });
+
   it('does not announce applied filters when there are no pages', () => {
     renderGrid({ totalPages: 0 });
 
