@@ -17,7 +17,7 @@ import { useStore } from '../../../store/GlobalStore';
 import getPagoPaRegistries from '../../../api/getPagoPaRegistries';
 import getSilRegistries from '../../../api/getSilRegistries';
 import { PageRoutes } from '../..';
-import type { GridRowId, GridValidRowModel } from '@mui/x-data-grid';
+import type { GridRowId, GridValidRowModel } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { ErrorMessage } from '../../../components/ErrorMessage/ErrorMessage';
 import utils from '../../../utils';

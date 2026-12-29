@@ -13,11 +13,9 @@ import type { OrganizationsFilters } from '../../api/organizations/mappings';
 
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import Search from '@mui/icons-material/Search';
 
 export const Organizations = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
 
   const initialFilters: OrganizationsFilters = utils.URI.decode(
@@ -71,12 +69,7 @@ export const Organizations = () => {
           onSubmit={applyFilters}
         />
       </Grid>
-      <Box
-        sx={{
-          bgcolor: theme.palette.grey[200],
-          padding: 2
-        }}
-      >
+      <Box>
         <OrganizationsDatagrid
           data={
             organizations.query

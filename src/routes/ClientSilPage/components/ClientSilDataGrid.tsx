@@ -2,7 +2,7 @@ import type {
   GridColDef,
   GridRenderCellParams,
   GridValidRowModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import CustomDataGrid from '../../../components/DataGrid/CustomDataGrid';
 import type {

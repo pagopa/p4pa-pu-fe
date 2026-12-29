@@ -4,7 +4,7 @@ import type {
   GridColDef,
   GridValidRowModel,
   GridSortModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import type { MITableColumn } from '@pagopa/mui-italia';
 import { MITable } from '@pagopa/mui-italia';
 import utils from '../../utils';
@@ -16,6 +16,129 @@ import { useTheme } from '@mui/material/styles';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Checkbox from '@mui/material/Checkbox';
+
+type ColumnWidth = string | undefined;
+
+const getFlex = (column: GridColDef) =>
+  column.maxWidth === undefined ? (column.flex ?? 0) : 0;
+
+const getFixedWidth = (column: GridColDef): number => {
+  if (getFlex(column) > 0) {
+    return 0;
+  }
+  const width = column.maxWidth ?? column.width ?? column.minWidth;
+  return typeof width === 'number' ? width : 0;
+};
+
+const sumFlex = (columns: Array<GridColDef>) =>
+  columns.reduce((sum, column) => sum + getFlex(column), 0);
+
+const sumFixedWidth = (columns: Array<GridColDef>) =>
+  columns.reduce((sum, column) => sum + getFixedWidth(column), 0);
+
+const toPercentage = (ratio: number) => `${(ratio * 100).toFixed(4)}%`;
+
+const formatFlexWidth = (
+  flex: number,
+  fixedWidth: number,
+  totalFlex: number,
+  layoutFixedWidthTotal: number
+): ColumnWidth => {
+  const share = flex / totalFlex;
+  if (fixedWidth === 0 && layoutFixedWidthTotal === 0) {
+    return toPercentage(share);
+  }
+  const offset = fixedWidth - layoutFixedWidthTotal * share;
+  return `calc(${toPercentage(share)} + ${offset.toFixed(2)}px)`;
+};
+
+const computeGridLayout = (
+  columns: Array<GridColDef>,
+  checkboxSelection?: boolean
+) => {
+  const selectionWidth = checkboxSelection ? 48 : 0;
+  const actionColumns = columns.filter((column) => column.type === 'actions');
+  const totalFlex = sumFlex(columns);
+  const layoutFixedWidthTotal = sumFixedWidth(columns) + selectionWidth;
+
+  const getColumnWidth = (column: GridColDef): ColumnWidth => {
+    if (column.maxWidth !== undefined) {
+      return typeof column.maxWidth === 'number'
+        ? `${column.maxWidth}px`
+        : column.maxWidth;
+    }
+    const flex = getFlex(column);
+    if (flex > 0 && totalFlex > 0) {
+      return formatFlexWidth(flex, 0, totalFlex, layoutFixedWidthTotal);
+    }
+    const width = column.width ?? column.minWidth;
+    if (width === undefined) {
+      return undefined;
+    }
+    if (totalFlex === 0 && layoutFixedWidthTotal > 0) {
+      return toPercentage(width / layoutFixedWidthTotal);
+    }
+    return `${width}px`;
+  };
+
+  const hasActionCell = Boolean(checkboxSelection || actionColumns.length);
+  let actionWidth: ColumnWidth;
+  if (hasActionCell) {
+    const actionFixedWidth = sumFixedWidth(actionColumns) + selectionWidth;
+    if (totalFlex > 0) {
+      actionWidth = formatFlexWidth(
+        sumFlex(actionColumns),
+        actionFixedWidth,
+        totalFlex,
+        layoutFixedWidthTotal
+      );
+    } else if (layoutFixedWidthTotal > 0) {
+      actionWidth = toPercentage(actionFixedWidth / layoutFixedWidthTotal);
+    } else {
+      actionWidth = '0px';
+    }
+  }
+
+  return { getColumnWidth, actionWidth, hasActionCell };
+};
+
+const renderCellContent = <T extends GridValidRowModel>({
+  column,
+  row,
+  rowId
+}: {
+  column: GridColDef;
+  row: T;
+  rowId: unknown;
+}): JSX.Element => {
+  let value = (row as Record<string, unknown>)[column.field];
+  if (column.valueGetter) {
+    value = column.valueGetter(value, row, column);
+  }
+
+  let content: React.ReactNode;
+  if (column.renderCell) {
+    content = column.renderCell({
+      id: rowId,
+      field: column.field,
+      row,
+      value,
+      column,
+      api: undefined
+    } as never);
+  } else if (column.valueFormatter) {
+    content = column.valueFormatter({
+      value,
+      row,
+      field: column.field,
+      id: rowId as string | number
+    });
+  } else {
+    content = value as React.ReactNode;
+  }
+
+  return <>{content}</>;
+};
 
 export type CustomDataGridProps<T extends GridValidRowModel> = {
   rows: Array<T>;
@@ -127,8 +250,9 @@ const CustomDataGrid = <T extends GridValidRowModel>({
 
   useEffect(() => {
     if (shouldFocusResultsRef.current) {
-      resultsTableRef.current =
-        document.getElementById(`${id}data-results-table`);
+      resultsTableRef.current = document.getElementById(
+        `${id}data-results-table`
+      );
       resultsTableRef.current?.focus();
       shouldFocusResultsRef.current = false;
     }
@@ -202,96 +326,94 @@ const CustomDataGrid = <T extends GridValidRowModel>({
     localeText
   } = restProps;
 
+  const { getColumnWidth, actionWidth, hasActionCell } = computeGridLayout(
+    columns,
+    checkboxSelection
+  );
+
   const miColumns: Array<MITableColumn<T>> = (
     checkboxSelection
-      ? [{
-          id: '__selection__',
-          header: '',
-          isAction: true,
-          renderCell: (row: T) => {
-            const rowId = getRowId?.(row) ??
-              ((row as Record<string, unknown>).id as string | number | undefined);
-            const selectedIds = new Set(
-              rowSelectionModel as unknown as Array<string | number>
-            );
-            const checked =
-              rowId !== undefined && selectedIds instanceof Set
-                ? selectedIds.has(rowId)
-                : false;
+      ? [
+          {
+            id: '__selection__',
+            header: '',
+            isAction: true,
+            renderCell: (row: T) => {
+              const rowId =
+                getRowId?.(row) ??
+                ((row as Record<string, unknown>).id as
+                  | string
+                  | number
+                  | undefined);
+              const selectedIds = new Set(
+                rowSelectionModel as unknown as Array<string | number>
+              );
+              const checked =
+                rowId !== undefined && selectedIds instanceof Set
+                  ? selectedIds.has(rowId)
+                  : false;
 
-            return (
-              <Checkbox
-                checked={checked}
-                disabled={
-                  isRowSelectable
-                    ? !isRowSelectable({
-                        id: rowId,
-                        row,
-                        columns
-                      } as never)
-                    : false
-                }
-                inputProps={{ 'aria-label': t('commons.tableResults') }}
-                onChange={() => {
-                  if (rowId === undefined) return;
-                  const nextIds = new Set(
-                    selectedIds instanceof Set ? selectedIds : []
-                  );
-                  if (nextIds.has(rowId)) nextIds.delete(rowId);
-                  else nextIds.add(rowId);
-                  onRowSelectionModelChange?.(
-                    Array.from(nextIds),
-                    {} as never
-                  );
-                }}
-              />
-            );
-          }
-        } as MITableColumn<T>]
+              return (
+                <Checkbox
+                  checked={checked}
+                  disabled={
+                    isRowSelectable
+                      ? !isRowSelectable({
+                          id: rowId,
+                          row,
+                          columns
+                        } as never)
+                      : false
+                  }
+                  inputProps={{ 'aria-label': t('commons.tableResults') }}
+                  onChange={() => {
+                    if (rowId === undefined) return;
+                    const nextIds = new Set(
+                      selectedIds instanceof Set ? selectedIds : []
+                    );
+                    if (nextIds.has(rowId)) nextIds.delete(rowId);
+                    else nextIds.add(rowId);
+                    onRowSelectionModelChange?.(
+                      Array.from(nextIds),
+                      {} as never
+                    );
+                  }}
+                />
+              );
+            }
+          } as MITableColumn<T>
+        ]
       : []
-  ).concat(columns.map((column) => {
-    const currentSort = sortModel.find((sort) => sort.field === column.field);
+  ).concat(
+    columns.map((column) => {
+      const currentSort = sortModel.find((sort) => sort.field === column.field);
+      const isAction = column.type === 'actions';
 
-    return {
-      id: column.field,
-      header: column.headerName || column.field,
-      isAction: column.type === 'actions',
-      align: column.align,
-      minWidth: column.minWidth,
-      maxWidth: column.maxWidth,
-      sortable: column.sortable !== false,
-      sortDirection:
-        currentSort?.sort === 'asc' || currentSort?.sort === 'desc'
-          ? currentSort.sort
-          : undefined,
-      onSort: () => {
-        const nextDirection =
-          currentSort?.sort === 'asc' ? 'desc' : 'asc';
-        handleSortModelChange([
-          { field: column.field, sort: nextDirection }
-        ]);
-      },
-      // DataGrid renderers can validly return different ReactNode variants.
-      // eslint-disable-next-line sonarjs/function-return-type
-      renderCell: (row) => {
-        const value = (row as Record<string, unknown>)[column.field];
-        if (column.renderCell) {
-          return column.renderCell({
-            id:
-              restProps.getRowId?.(row) ??
-              (row as Record<string, unknown>).id ??
-              '',
-            field: column.field,
-            row,
-            value,
-            column,
-            api: undefined
-          } as never);
+      return {
+        id: column.field,
+        header: column.headerName ?? column.field,
+        isAction,
+        align: column.align,
+        maxWidth: getColumnWidth(column),
+        sortable: column.sortable !== false,
+        sortDirection:
+          currentSort?.sort === 'asc' || currentSort?.sort === 'desc'
+            ? currentSort.sort
+            : undefined,
+        onSort: () => {
+          const nextDirection = currentSort?.sort === 'asc' ? 'desc' : 'asc';
+          handleSortModelChange([{ field: column.field, sort: nextDirection }]);
+        },
+        renderCell: (row) => {
+          const rowId =
+            restProps.getRowId?.(row) ??
+            (row as Record<string, unknown>).id ??
+            '';
+          return renderCellContent({ column, row, rowId });
         }
-        return value as React.ReactNode;
-      }
-    };
-  }));
+      };
+    })
+  );
 
   return (
     <>
@@ -302,10 +424,34 @@ const CustomDataGrid = <T extends GridValidRowModel>({
         isLoading={loading}
         getRowId={(row, index) =>
           getRowId?.(row) ??
-          ((row as Record<string, unknown>).id as string | number | undefined) ??
+          ((row as Record<string, unknown>).id as
+            | string
+            | number
+            | undefined) ??
           index
         }
-        sx={{ ...sx, '.MuiInputBase-root': { width: 100 } }}
+        sx={{
+          ...sx,
+          '.MuiInputBase-root': { width: 100 },
+          '& .MuiTable-root': {
+            tableLayout: 'fixed',
+            width: '100%'
+          },
+          '& .MuiTableCell-root': {
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word'
+          },
+          '& .MuiTableCell-root > *': {
+            maxWidth: '100%'
+          },
+          ...(hasActionCell && {
+            '& .MuiTable-root th:last-child, & .MuiTable-root td:last-child': {
+              width: actionWidth,
+              maxWidth: actionWidth
+            }
+          })
+        }}
         containerProps={{
           id: `${id}data-results-table`,
           tabIndex,
@@ -320,8 +466,7 @@ const CustomDataGrid = <T extends GridValidRowModel>({
             : {
                 count: totalPages,
                 page,
-                onChange: (_event, newPage) =>
-                  handlePageChange(newPage),
+                onChange: (_event, newPage) => handlePageChange(newPage),
                 itemsPerPageOptions: {
                   options: pageSizeOptions,
                   limit: pageSize,
@@ -344,13 +489,11 @@ const CustomDataGrid = <T extends GridValidRowModel>({
 export default CustomDataGrid;
 
 export const DataGridContainer = (props: { children: React.ReactNode }) => {
-  const theme = useTheme();
   return (
     <Grid
       container
       height="100%"
       sx={{
-        bgcolor: theme.palette.grey[200],
         overflow: 'auto'
       }}
       role="region"

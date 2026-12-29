@@ -15,7 +15,6 @@ import { useNavigate } from 'react-router';
 
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import Add from '@mui/icons-material/Add';
 import Search from '@mui/icons-material/Search';
 
@@ -24,7 +23,6 @@ type SpontaneousFormFilters = {
 };
 
 export const SpontaneousFormPage = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -94,12 +92,7 @@ export const SpontaneousFormPage = () => {
           onSubmit={applyFilters}
         />
       </Grid>
-      <Box
-        sx={{
-          bgcolor: theme.palette.grey[200],
-          padding: 2
-        }}
-      >
+      <Box>
         <SpontaneousFormDataGrid
           data={spontaneousForms.query?.data as PagedSpontaneousForm}
         />

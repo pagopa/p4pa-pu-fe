@@ -31,7 +31,6 @@ import SubUnitDataGrid from './components/SubUnitDataGrid';
 
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Search from '@mui/icons-material/Search';
@@ -42,7 +41,6 @@ const SUB_UNITS_ID = 'sub';
 
 export const OperatorDetail = () => {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const initialFilters: FieldValues = utils.URI.decode(window.location.hash);
 
@@ -324,10 +322,8 @@ export const OperatorDetail = () => {
         </Grid>
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
         >
@@ -380,10 +376,8 @@ export const OperatorDetail = () => {
         </Grid>
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
         >

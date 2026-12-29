@@ -1,4 +1,4 @@
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import CustomDataGrid from '../DataGrid/CustomDataGrid';
 import type { PagedTreasuredClassificationExtendedDTO } from '../../../generated/core/client';

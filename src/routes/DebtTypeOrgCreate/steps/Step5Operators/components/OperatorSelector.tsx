@@ -1,9 +1,8 @@
-import { theme } from '@pagopa/mui-italia';
 import type {
   GridColDef,
   GridRowParams,
   GridRowSelectionModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useEffect, useCallback, useState } from 'react';
 import type { DebtPositionTypeOrgOperatorDTO } from '../../../../../../generated/core/client';
@@ -280,7 +279,7 @@ export const OperatorSelector = ({ edit }: { edit?: boolean }) => {
         </Alert>
       )}
 
-      <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2 }}>
+      <Box>
         <CustomDataGrid
           key={gridKey}
           isRowSelectable={isRowSelectable}

@@ -4,7 +4,7 @@ import type {
   OrgSubUnit,
   PagedOrgSubUnit
 } from '../../../../generated/core/client';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import { OrgSubUnitStatus } from '@generated/core/data-contracts';
 import EmptyDetailContainer from '../../../components/DebtPositionsInstallmentDetail/EmptyDetailContainer';
 import { SubUnitActionMenu } from './ActionMenu';

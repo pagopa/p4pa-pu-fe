@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import type {
   OrgSilServiceView,
@@ -10,7 +10,6 @@ import CustomDataGrid from '../../../components/DataGrid/CustomDataGrid';
 
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import { useTheme } from '@mui/material/styles';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 
 type ServiceDataGridProps = {
@@ -22,7 +21,6 @@ export const ServiceDataGrid: React.FC<ServiceDataGridProps> = ({
   data,
   onRowClick
 }) => {
-  const theme = useTheme();
   const { t } = useTranslation();
 
   const columns: Array<GridColDef> = [
@@ -70,7 +68,7 @@ export const ServiceDataGrid: React.FC<ServiceDataGridProps> = ({
   ];
 
   return (
-    <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2 }}>
+    <Box>
       <CustomDataGrid
         rows={data?.content || []}
         columns={columns}

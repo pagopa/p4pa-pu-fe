@@ -5,7 +5,7 @@ import {
 } from '../../api/organizationOperators';
 import { PageRoutes } from '..';
 import { useSearch } from '../../hooks/useSearch';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@core/models/DataGrid';
 import { Trans, useTranslation } from 'react-i18next';
 import { GridSelector } from '../../components/GridSelector';
 import type { DebtPositionTypeOrgDTO } from '../../../generated/core/data-contracts';

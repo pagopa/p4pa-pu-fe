@@ -32,13 +32,11 @@ import { clearFieldError, setFieldError } from '../../utils/filterErrors';
 
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Add from '@mui/icons-material/Add';
 import FilterAlt from '@mui/icons-material/FilterAlt';
 
 export const DebtPositionResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -287,12 +285,7 @@ export const DebtPositionResults = () => {
           />
         )}
 
-        <Grid
-          container
-          p={2}
-          height="100%"
-          sx={{ bgcolor: theme.palette.grey[200], overflow: 'auto' }}
-        >
+        <Grid container height="100%" sx={{ overflow: 'auto' }}>
           <DataGrid
             data={
               debtPosition.query.data as PagedInstallmentView &

@@ -1,4 +1,4 @@
-import type { GridSortModel } from '@mui/x-data-grid';
+import type { GridSortModel } from '@core/models/DataGrid';
 import { renderHook, act } from '../__tests__/renderers';
 import useDebtTypesCreatedFilters from '../hooks/useDebtTypesCreatedFilters';
 
@@ -182,5 +182,88 @@ describe('useDebtTypesCreatedFilters', () => {
       size: 10,
       code: 'CODE'
     });
+  });
+
+  it('cleans unsupported and empty filter values', () => {
+    const { result } = renderHook(() => useDebtTypesCreatedFilters());
+
+    act(() => {
+      result.current.updateDraftFilters({
+        code: null as never,
+        description: undefined as never,
+        active: true,
+        invalidArray: [1, 2] as never,
+        tags: ['a', 'b'],
+        emptyArray: [] as never,
+        emptyText: ''
+      });
+    });
+
+    act(() => {
+      result.current.applyFilters();
+    });
+
+    expect(result.current.appliedFilters).toEqual({
+      page: 0,
+      size: 10,
+      active: true,
+      tags: ['a', 'b']
+    });
+  });
+
+  it('handles empty and non-string filters as inactive', () => {
+    const { result } = renderHook(() => useDebtTypesCreatedFilters());
+
+    act(() => {
+      result.current.updateDraftFilters({ code: '' });
+    });
+    expect(result.current.isFilterActive()).toBe(false);
+
+    act(() => {
+      result.current.updateDraftFilters({ code: 'value' });
+    });
+    expect(result.current.isFilterActive()).toBe(true);
+
+    act(() => {
+      result.current.updateDraftFilters({ code: true as never });
+    });
+    expect(result.current.isFilterActive()).toBe(false);
+  });
+
+  it('clears sorting on an empty sort model and exposes initial filters once', () => {
+    const { result } = renderHook(() =>
+      useDebtTypesCreatedFilters({ initialFilters: { code: 'INITIAL' } })
+    );
+
+    expect(result.current.getInitialFilters()).toEqual({
+      page: 0,
+      size: 10,
+      code: 'INITIAL'
+    });
+    expect(result.current.getInitialFilters()).toBeNull();
+
+    act(() => {
+      result.current.handleSortModelChange([{ field: 'code', sort: 'asc' }]);
+    });
+    expect(result.current.appliedFilters).toEqual({
+      page: 0,
+      size: 10,
+      code: 'INITIAL',
+      sort: ['code,asc']
+    });
+
+    act(() => {
+      result.current.handleSortModelChange([]);
+    });
+    expect(result.current.appliedFilters).toEqual({
+      page: 0,
+      size: 10,
+      code: 'INITIAL'
+    });
+
+    act(() => {
+      result.current.handleSortModelChange([]);
+    });
+    expect(result.current.appliedFilters).not.toHaveProperty('sort');
   });
 });

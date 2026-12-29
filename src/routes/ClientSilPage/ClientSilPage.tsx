@@ -17,7 +17,6 @@ import { generatePath, useNavigate } from 'react-router';
 
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import { useTheme } from '@mui/material/styles';
 import Add from '@mui/icons-material/Add';
 
 /**
@@ -25,7 +24,6 @@ import Add from '@mui/icons-material/Add';
  * Allows search, display and management of client SIL of the organization
  */
 export const ClientSilPage = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -94,9 +92,8 @@ export const ClientSilPage = () => {
       />
       <Grid
         container
-        p={2}
         height="100%"
-        sx={{ bgcolor: theme.palette.grey[200], overflow: 'auto' }}
+        sx={{ overflow: 'auto' }}
         aria-label="client-sil-table"
       >
         <ClientSilDataGrid

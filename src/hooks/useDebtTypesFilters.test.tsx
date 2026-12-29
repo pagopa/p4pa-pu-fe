@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '../__tests__/renderers';
 import useDebtTypesFilters from './useDebtTypesFilters';
-import type { GridSortModel } from '@mui/x-data-grid';
+import type { GridSortModel } from '@core/models/DataGrid';
 
 describe('useDebtTypesFilters', () => {
   const mockOnFiltersChange = vi.fn();
@@ -165,5 +165,59 @@ describe('useDebtTypesFilters', () => {
       page: 2,
       size: 20
     });
+  });
+
+  it('works without an onFiltersChange callback', () => {
+    const { result } = renderHook(() =>
+      useDebtTypesFilters({ initialFilters: {} })
+    );
+
+    act(() => {
+      result.current.updateDraftFilters({ description: 'Test' });
+    });
+    act(() => {
+      result.current.applyFilters();
+    });
+    expect(result.current.appliedFilters).toEqual({
+      page: 0,
+      size: 10,
+      description: 'Test'
+    });
+
+    act(() => {
+      result.current.updatePagination({ page: 2, size: 20 });
+    });
+    expect(result.current.appliedFilters).toEqual({
+      page: 2,
+      size: 20,
+      description: 'Test'
+    });
+
+    act(() => {
+      result.current.handleSortModelChange([
+        { field: 'description', sort: undefined }
+      ]);
+    });
+    expect(result.current.appliedFilters).toEqual({
+      page: 2,
+      size: 20,
+      description: 'Test',
+      sort: ['description,asc']
+    });
+  });
+
+  it('maps empty sort model to an undefined sort value', () => {
+    const { result } = renderHook(() =>
+      useDebtTypesFilters({
+        initialFilters: {},
+        onFiltersChange: mockOnFiltersChange
+      })
+    );
+
+    act(() => {
+      result.current.handleSortModelChange([]);
+    });
+
+    expect(result.current.appliedFilters.sort).toBeUndefined();
   });
 });

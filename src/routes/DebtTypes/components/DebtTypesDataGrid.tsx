@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import CustomDataGrid from '../../../components/DataGrid/CustomDataGrid';
 import type {
   PagedDebtPositionTypeWithCount,

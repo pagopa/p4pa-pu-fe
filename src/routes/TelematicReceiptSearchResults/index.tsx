@@ -30,7 +30,6 @@ import {
 
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import { useTheme } from '@mui/material/styles';
 
 export type LocationState = {
   filters: BaseFilterValues;
@@ -41,7 +40,6 @@ type FilterValuesWithErrors = FieldValues & {
 };
 
 const TelematicReceiptSearchResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const [error, setError] = useState(false);
 
@@ -151,10 +149,8 @@ const TelematicReceiptSearchResults = () => {
         />
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
         >

@@ -2,7 +2,7 @@ import type {
   GridColDef,
   GridRenderCellParams,
   GridValidRowModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { generatePath, useNavigate } from 'react-router';
 import { PageRoutes } from '../../../routes';

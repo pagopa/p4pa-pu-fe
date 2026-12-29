@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import type { GridSortModel } from '@mui/x-data-grid';
+import type { GridSortModel } from '@core/models/DataGrid';
 import type { PaginationParams } from '../models/Filters';
 
 export type FilterValue = string | number | boolean | Array<string>;

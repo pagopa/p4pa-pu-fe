@@ -17,7 +17,6 @@ import { getAssessments } from '../../api/assessments';
 import { shouldShowGeneralError } from '../../utils/filtersValidation';
 
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import FilterAlt from '@mui/icons-material/FilterAlt';
 
 export type LocationState = {
@@ -27,7 +26,6 @@ export type LocationState = {
 };
 
 const AssessmentSearchResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState(false);
@@ -99,8 +97,7 @@ const AssessmentSearchResults = () => {
 
       <Grid
         container
-        p={2}
-        sx={{ bgcolor: theme.palette.grey[200], overflow: 'auto' }}
+        sx={{ overflow: 'auto' }}
         data-testid="assessment-results-container"
       >
         <AssessmentSearchResultsDataGrid

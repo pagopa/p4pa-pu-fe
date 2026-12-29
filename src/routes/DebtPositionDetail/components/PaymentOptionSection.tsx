@@ -3,7 +3,7 @@ import { t } from 'i18next';
 import CustomDataGrid from '../../../components/DataGrid/CustomDataGrid';
 import DetailContainer from '../../../components/DetailContainer/DetailContainer';
 import TitleComponent from '../../../components/TitleComponent/TitleComponent';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import { moneyFormat } from '../../../utils/formatters';
 import type { PaymentOptionDisplayData } from '../DebtPositionDetail';
 import { generatePath, useNavigate } from 'react-router';

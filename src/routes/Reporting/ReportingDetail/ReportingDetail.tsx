@@ -29,12 +29,10 @@ import { downloadBlob } from '../../../utils/download';
 
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
 import Search from '@mui/icons-material/Search';
 
 export const ReportingDetail = () => {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const { id: iuf } = useParams();
   const {
@@ -244,10 +242,8 @@ export const ReportingDetail = () => {
         </Grid>
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
           data-testid="results-table"

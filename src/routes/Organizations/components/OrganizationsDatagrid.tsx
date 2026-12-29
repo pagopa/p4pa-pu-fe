@@ -1,10 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { GridRowParams } from '@mui/x-data-grid';
-import {
-  GridActionsCellItem,
-  type GridColDef,
-  type GridRenderCellParams
-} from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import CustomDataGrid from '../../../components/DataGrid/CustomDataGrid';
 import type {
   PagedOrganizationWithDebtPositionTypeOrgAndOperatorsCount,
@@ -15,6 +10,7 @@ import { generatePath, useNavigate } from 'react-router';
 import { PageRoutes } from '../..';
 
 import Chip from '@mui/material/Chip';
+import IconButton from '@mui/material/IconButton';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 
 export type OrganizationsDataGridProps = {
@@ -100,19 +96,23 @@ const OrganizationsDatagrid = ({
     {
       type: 'actions',
       field: 'detail',
+      headerName: '',
       flex: 0.2,
-      getActions: (
-        params: GridRowParams<OrganizationWithDebtPositionTypeOrgAndOperatorsCount>
-      ) => [
-        <GridActionsCellItem
-          key={params.id}
-          icon={<ChevronRight />}
-          label={t('organizations.detail', {
+      sortable: false,
+      align: 'right',
+      renderCell: (
+        params: GridRenderCellParams<OrganizationWithDebtPositionTypeOrgAndOperatorsCount>
+      ) => (
+        <IconButton
+          size="small"
+          aria-label={t('organizations.detail', {
             orgName: params.row.orgName
           })}
           onClick={() => handleRowClick(params.row)}
-        />
-      ]
+        >
+          <ChevronRight />
+        </IconButton>
+      )
     }
   ];
 

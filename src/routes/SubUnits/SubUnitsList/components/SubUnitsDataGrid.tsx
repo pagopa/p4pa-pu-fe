@@ -1,5 +1,5 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import CustomDataGrid from '@core/components/DataGrid/CustomDataGrid';
 

@@ -18,14 +18,12 @@ import utils from '../../../utils';
 
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import { useTheme } from '@mui/material/styles';
 
 export type LocationState = {
   filters: FieldValues;
 };
 
 const ReportingSearchResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const initialFilters: FieldValues = utils.URI.decode(window.location.hash);
   const [error, setError] = useState(false);
@@ -64,10 +62,8 @@ const ReportingSearchResults = () => {
             <ReportingFilters error={error} />
             <Grid
               container
-              p={2}
               height="100%"
               sx={{
-                bgcolor: theme.palette.grey[200],
                 overflow: 'auto'
               }}
             >

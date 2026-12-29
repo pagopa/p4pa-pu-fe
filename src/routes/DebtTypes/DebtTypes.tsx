@@ -15,7 +15,6 @@ import type { PagedDebtPositionTypeWithCount } from '../../../generated/core/dat
 
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import Add from '@mui/icons-material/Add';
 import Search from '@mui/icons-material/Search';
 
@@ -25,7 +24,6 @@ type DebtTypesFilters = {
 };
 
 export const DebtTypes = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -102,12 +100,7 @@ export const DebtTypes = () => {
           onSubmit={applyFilters}
         />
       </Grid>
-      <Box
-        sx={{
-          bgcolor: theme.palette.grey[200],
-          padding: 2
-        }}
-      >
+      <Box>
         <DebtTypesDataGrid
           data={debtPositionTypes.query?.data as PagedDebtPositionTypeWithCount}
         />

@@ -27,7 +27,6 @@ import { FilterFieldIds } from '../../models/SearchCardFields';
 
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -37,7 +36,6 @@ import Search from '@mui/icons-material/Search';
 
 export const AssessmentDetail = () => {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const assessmentId = Number(id);
@@ -482,10 +480,8 @@ export const AssessmentDetail = () => {
         </Grid>
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
           data-testid="results-table"

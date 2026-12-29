@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import type { GridColDef, GridRowSelectionModel } from '@core/models/DataGrid';
 import FilterContainer, {
   COMPONENT_TYPE
 } from '../../../components/FilterContainer/FilterContainer';
@@ -280,7 +280,7 @@ export const PaymentsTable = ({
         ]}
       />
 
-      <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2, mt: 2 }}>
+      <Box sx={{ mt: 2 }}>
         <CustomDataGrid
           rows={tableRows}
           columns={columns}

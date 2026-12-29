@@ -6,7 +6,6 @@
     "@mui/icons-material": "^5.15.15",
     "@mui/lab": "^6.0.0-beta.27",
     "@mui/material": "^5.15.15",
-    "@mui/x-data-grid": "^7.23.5",
     "@mui/x-date-pickers": "^7.26.0",
     "@pagopa/mui-italia": "v2.9.0-RC.2",
     "@preact/signals-react": "^2.2.0",
