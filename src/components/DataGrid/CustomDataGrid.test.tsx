@@ -261,6 +261,22 @@ describe('CustomDataGrid', () => {
     );
   });
 
+  it('renders long cell content directly so cells can wrap it', () => {
+    const longText =
+      'averyveryveryveryveryveryveryveryveryveryveryverylongunbrokentext';
+    renderGrid({ rows: [{ id: 1, name: longText }] });
+
+    const cell = screen.getByText(longText);
+    expect(cell).toBeInTheDocument();
+
+    fireEvent.mouseOver(cell);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
   it('uses the field name when no column header is provided', () => {
     renderGrid({ columns: [{ field: 'name' }] });
 

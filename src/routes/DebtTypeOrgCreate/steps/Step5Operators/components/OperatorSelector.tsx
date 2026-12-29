@@ -1,4 +1,3 @@
-import { theme } from '@pagopa/mui-italia';
 import type {
   GridColDef,
   GridRowParams,
@@ -280,7 +279,7 @@ export const OperatorSelector = ({ edit }: { edit?: boolean }) => {
         </Alert>
       )}
 
-      <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2 }}>
+      <Box>
         <CustomDataGrid
           key={gridKey}
           isRowSelectable={isRowSelectable}

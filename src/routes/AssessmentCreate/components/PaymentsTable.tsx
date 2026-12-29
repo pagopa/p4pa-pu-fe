@@ -280,7 +280,7 @@ export const PaymentsTable = ({
         ]}
       />
 
-      <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2, mt: 2 }}>
+      <Box sx={{ mt: 2 }}>
         <CustomDataGrid
           rows={tableRows}
           columns={columns}

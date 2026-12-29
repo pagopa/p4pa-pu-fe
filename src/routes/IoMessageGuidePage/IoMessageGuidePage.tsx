@@ -8,7 +8,6 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import Alert from '@mui/material/Alert';
-import { useTheme } from '@mui/material/styles';
 
 type DynamicFieldRow = {
   id: number;
@@ -20,7 +19,6 @@ type DynamicFieldRow = {
 
 export const IoMessageGuidePage = () => {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   const dynamicFieldsData: Array<DynamicFieldRow> = [
     {
@@ -129,10 +127,8 @@ export const IoMessageGuidePage = () => {
 
         <Grid
           container
-          p={2}
           height="100%"
           sx={{
-            bgcolor: theme.palette.grey[200],
             overflow: 'auto'
           }}
         >

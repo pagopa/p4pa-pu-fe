@@ -1,4 +1,3 @@
-import { theme } from '@pagopa/mui-italia';
 import type {
   GridColDef,
   GridRowId,
@@ -117,7 +116,7 @@ export const GridSelector = <T extends GridValidRowModel, K extends GridRowId>({
         </Alert>
       )}
 
-      <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2 }}>
+      <Box>
         <CustomDataGrid
           isRowSelectable={isRowSelectable}
           rows={processedData}

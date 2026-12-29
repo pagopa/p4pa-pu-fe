@@ -45,7 +45,6 @@ import type { PagedIngestionFlowFile } from '../../../generated/core/data-contra
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import { useTheme } from '@mui/material/styles';
 import Search from '@mui/icons-material/Search';
 import Upload from '@mui/icons-material/Upload';
 
@@ -64,7 +63,6 @@ const ImportFlowOverview = ({
   description,
   ingestionFlowFileTypes
 }: ImportFlowOverviewProps) => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -405,7 +403,7 @@ const ImportFlowOverview = ({
           onSubmit={applyFilters}
         />
 
-        <Box sx={{ bgcolor: theme.palette.grey[200], padding: 2 }}>
+        <Box>
           {isEmptyData && query.data && query.data.totalElements === 0 ? (
             <EmptyDataGrid
               title={t('commons.noFlows')}

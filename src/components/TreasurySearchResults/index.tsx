@@ -15,7 +15,6 @@ import { ErrorMessage } from '../ErrorMessage/ErrorMessage';
 import { shouldShowGeneralError } from '../../utils/filtersValidation';
 
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import FilterAlt from '@mui/icons-material/FilterAlt';
 
 export type LocationState = {
@@ -25,7 +24,6 @@ export type LocationState = {
 };
 
 const TreasurySearchResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const [error, setError] = useState(false);
   const {
@@ -83,12 +81,7 @@ const TreasurySearchResults = () => {
         </ButtonNaked>
       </Grid>
 
-      <Grid
-        container
-        p={2}
-        sx={{ bgcolor: theme.palette.grey[200], overflow: 'auto' }}
-        aria-label="results-table"
-      >
+      <Grid container sx={{ overflow: 'auto' }} aria-label="results-table">
         <SearchResultsDataGrid
           data={treasury.query.data as PagedTreasuryView}
         />

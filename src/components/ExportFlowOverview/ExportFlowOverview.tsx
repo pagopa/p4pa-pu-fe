@@ -27,7 +27,6 @@ import type { ExportFilesFilters } from '../../api/exportFiles/mapping';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useTheme } from '@mui/material/styles';
 import Downloading from '@mui/icons-material/Downloading';
 import Search from '@mui/icons-material/Search';
 
@@ -52,7 +51,6 @@ const ExportFlowOverview = ({
   specializedExportPage,
   onExportClick
 }: ExportFlowOverviewProps) => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -260,12 +258,7 @@ const ExportFlowOverview = ({
           onSubmit={handleApplyFilters}
         />
 
-        <Box
-          sx={{
-            bgcolor: theme.palette.grey[200],
-            padding: 2
-          }}
-        >
+        <Box>
           {isEmptyData && data && data.totalElements === 0 ? (
             <EmptyDataGrid
               title={t('commons.noFlows')}

@@ -14,7 +14,6 @@ import { useNavigate } from 'react-router';
 import { PageRoutes } from '..';
 
 import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
 import FilterAlt from '@mui/icons-material/FilterAlt';
 
 export type LocationState = {
@@ -24,7 +23,6 @@ export type LocationState = {
 };
 
 export const AssessmentsRegistrySearchResults = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { filterMap, selectedFilters, removeAllFilters, filterValues } =
@@ -77,11 +75,7 @@ export const AssessmentsRegistrySearchResults = () => {
         </ButtonNaked>
       </Grid>
 
-      <Grid
-        container
-        p={2}
-        sx={{ bgcolor: theme.palette.grey[200], overflow: 'auto' }}
-      >
+      <Grid container sx={{ overflow: 'auto' }}>
         <SearchResultsDataGrid data={assessments.query.data} />
       </Grid>
 
