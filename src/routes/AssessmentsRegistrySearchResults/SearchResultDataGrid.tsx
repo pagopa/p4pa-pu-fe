@@ -1,4 +1,4 @@
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import CustomDataGrid from '../../components/DataGrid/CustomDataGrid';

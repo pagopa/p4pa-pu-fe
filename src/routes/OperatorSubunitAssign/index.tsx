@@ -13,7 +13,7 @@ import FilterContainer, {
 import { GridSelector } from '@core/components/GridSelector';
 import utils from '@core/utils';
 import type { OrgSubUnit } from '@generated/core/data-contracts';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@core/models/DataGrid';
 import type { FilterFieldValue } from '@core/models/Filters';
 import WizardStepButtons from '@core/components/Wizard/WizardStepButtons';
 import { PageRoutes } from '..';

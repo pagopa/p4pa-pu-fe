@@ -1,6 +1,6 @@
 import DownloadIcon from '@mui/icons-material/Download';
 import { useTranslation } from 'react-i18next';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@core/models/DataGrid';
 import CustomDataGrid from '../DataGrid/CustomDataGrid';
 import FilterContainer, {
   COMPONENT_TYPE

@@ -3,7 +3,7 @@ import type {
   GridColDef,
   GridRowParams,
   GridRowSelectionModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useEffect, useCallback, useState } from 'react';
 import type { DebtPositionTypeOrgOperatorDTO } from '../../../../../../generated/core/client';

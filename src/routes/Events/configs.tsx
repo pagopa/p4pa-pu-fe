@@ -8,7 +8,7 @@ import { COMPONENT_TYPE } from '../../components/FilterContainer/FilterContainer
 import type { TabsConfig } from '../../components/SearchCard/SearchCard';
 import type { BaseFilterValues } from '../../models/Filters';
 import i18n from '../../translations/i18n';
-import type { GridColDef, GridRowId } from '@mui/x-data-grid';
+import type { GridColDef, GridRowId } from '@core/models/DataGrid';
 import { formatDateTime } from '../../utils/formatters';
 import utils from '../../utils';
 import IconButton from '@mui/material/IconButton';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
+import type { GridColDef, GridRowSelectionModel } from '@core/models/DataGrid';
 import FilterContainer, {
   COMPONENT_TYPE
 } from '../../../components/FilterContainer/FilterContainer';

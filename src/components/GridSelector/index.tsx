@@ -5,7 +5,7 @@ import type {
   GridRowParams,
   GridRowSelectionModel,
   GridValidRowModel
-} from '@mui/x-data-grid';
+} from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import CustomDataGrid from '../DataGrid/CustomDataGrid';

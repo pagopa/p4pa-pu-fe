@@ -1,6 +1,6 @@
 import { useNavigate, useParams, generatePath } from 'react-router';
 import TrashCanIcon from '@mui/icons-material/Delete';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@core/models/DataGrid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {

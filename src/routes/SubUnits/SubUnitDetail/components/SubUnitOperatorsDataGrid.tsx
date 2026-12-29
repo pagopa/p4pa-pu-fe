@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@core/models/DataGrid';
 import { useTranslation } from 'react-i18next';
 import CancelIcon from '@mui/icons-material/Cancel';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForwardIos';

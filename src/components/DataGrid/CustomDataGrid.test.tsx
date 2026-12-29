@@ -269,6 +269,16 @@ describe('CustomDataGrid', () => {
     );
   });
 
+  it('keeps an explicit empty column header empty', () => {
+    renderGrid({
+      columns: [{ field: 'action', headerName: '', sortable: false }]
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'sort-action' }).textContent
+    ).toBe('');
+  });
+
   it('supports adding and removing checkbox selections', () => {
     const onSelectionChange = vi.fn();
     const { rerender } = renderGrid({
