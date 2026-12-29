@@ -75,6 +75,6 @@ export default defineConfig({
         ]
       }
     },
-    include: ['**/*.test.ts?(x)']
+    include: ['**/*.test.ts?(x)', 'eslint.*.test.mjs']
   }
 });

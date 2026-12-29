@@ -4,6 +4,14 @@ import tseslint from 'typescript-eslint';
 import pluginReact from 'eslint-plugin-react';
 import prettier from 'eslint-plugin-prettier/recommended';
 import sonarjs from 'eslint-plugin-sonarjs';
+import p4pa from './eslint.local-rules.mjs';
+import baseline from './eslint.baseline.mjs';
+
+// Application code, extra packages included: not generated, not tests
+const appSource = {
+  files: ['src/**/*.{ts,tsx}'],
+  ignores: ['**/*.test.ts?(x)', 'src/__tests__/**']
+};
 
 export default tseslint.config([
   pluginJs.configs.recommended,
@@ -61,10 +69,68 @@ export default tseslint.config([
     ...tseslint.configs.disableTypeChecked
   },
   {
+    files: ['*.mjs'],
+    languageOptions: { globals: globals.node }
+  },
+  {
+    files: ['eslint.*.test.mjs'],
+    rules: { 'sonarjs/no-empty-test-file': 'off' }
+  },
+  {
     files: ['**/*.test.ts?(x)'],
     rules: {
       'sonarjs/no-clear-text-protocols': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off'
     }
-  }
+  },
+  {
+    ...appSource,
+    plugins: { p4pa },
+    rules: {
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'max-lines': [
+        'error',
+        { max: 400, skipBlankLines: true, skipComments: true }
+      ],
+      'p4pa/architecture': 'error',
+      'p4pa/disable-description': 'error',
+      'p4pa/todo-ticket': 'error',
+      'p4pa/unknown-cast-reason': 'error',
+      // superseded by p4pa/todo-ticket, which also requires a ticket
+      'sonarjs/todo-tag': 'off'
+    }
+  },
+  {
+    ...appSource,
+    // the api and utils layers of the core and of every extra package
+    ignores: [
+      ...appSource.ignores,
+      'src/api/**',
+      'src/utils/**',
+      'src/extra/*/src/api/**',
+      'src/extra/*/src/utils/**'
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name='apiClient']",
+          message:
+            'apiClient is used only inside src/api/** (see ADR-0001): call the domain api module instead.'
+        },
+        {
+          selector: "ImportSpecifier[imported.name='apiClient']",
+          message:
+            'apiClient is used only inside src/api/** (see ADR-0001): call the domain api module instead.'
+        }
+      ]
+    }
+  },
+  // Legacy files tolerated as warnings; see eslint.baseline.mjs
+  ...(process.env.ESLINT_NO_BASELINE
+    ? []
+    : Object.entries(baseline).map(([rule, files]) => ({
+        files,
+        rules: { [rule]: 'warn' }
+      })))
 ]);

@@ -91,6 +91,7 @@
     "test": "vitest",
     "coverage": "vitest --coverage",
     "lint:fix": "eslint --fix",
+    "lint:baseline": "node scripts/eslint-baseline.js",
     "lint:lines": "eslint -f unix",
     "lint": "eslint --ignore-pattern 'scripts/*'",
     "prettify": "prettier --write \"./**/*.{ts,tsx}\"",
