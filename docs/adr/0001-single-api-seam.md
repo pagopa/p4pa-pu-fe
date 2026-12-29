@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-`src/api` holds 51 modules, 40 of which export React Query hooks, yet 5 non-test modules outside it call `utils.apiClient` directly (`AssessmentCreate`, `Step2Payments`, `AssessmentDetail`, `DebtTypeDetailView`, `useChapters`). Query keys, `parseAndLog` validation and retry policy are decided per call site, and contract workarounds (client upsert, sub-unit service update, the `KeyTypeEnum` double cast) leak into the UI and save flows.
+`src/api` holds 51 modules, 40 of which export React Query hooks, yet 6 non-test modules outside it call `utils.apiClient` directly (`AssessmentCreate`, `Step2Payments`, `AssessmentDetail`, `DebtTypeDetailView`, `Header`, `useChapters`). Query keys, `parseAndLog` validation and retry policy are decided per call site, and contract workarounds (client upsert, sub-unit service update, the `KeyTypeEnum` double cast) leak into the UI and save flows.
 
 ## Decision
 
