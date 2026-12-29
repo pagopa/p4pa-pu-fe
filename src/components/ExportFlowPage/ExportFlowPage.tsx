@@ -185,7 +185,7 @@ export const ExportFlowPage = () => {
     } else if (category === 'classification') {
       navigate(PageRoutes.CLASSIFICATION_EXPORT_OVERVIEW);
     } else {
-      window.history.back()
+      window.history.back();
     }
   };
 

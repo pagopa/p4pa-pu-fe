@@ -163,10 +163,7 @@ vi.mock('../Dialogs/ClientDialog', () => ({
   }: {
     client: { clientId: string; subUnitCode?: string };
     onClose: () => void;
-    onEdit: (client: {
-      clientId: string;
-      subUnitCode?: string;
-    }) => void;
+    onEdit: (client: { clientId: string; subUnitCode?: string }) => void;
   }) => (
     <div data-testid="client-dialog" data-client-id={client.clientId}>
       <button data-testid="close-client-dialog" onClick={onClose}>

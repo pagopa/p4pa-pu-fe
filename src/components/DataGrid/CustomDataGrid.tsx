@@ -127,8 +127,9 @@ const CustomDataGrid = <T extends GridValidRowModel>({
 
   useEffect(() => {
     if (shouldFocusResultsRef.current) {
-      resultsTableRef.current =
-        document.getElementById(`${id}data-results-table`);
+      resultsTableRef.current = document.getElementById(
+        `${id}data-results-table`
+      );
       resultsTableRef.current?.focus();
       shouldFocusResultsRef.current = false;
     }
@@ -204,94 +205,99 @@ const CustomDataGrid = <T extends GridValidRowModel>({
 
   const miColumns: Array<MITableColumn<T>> = (
     checkboxSelection
-      ? [{
-          id: '__selection__',
-          header: '',
-          isAction: true,
-          renderCell: (row: T) => {
-            const rowId = getRowId?.(row) ??
-              ((row as Record<string, unknown>).id as string | number | undefined);
-            const selectedIds = new Set(
-              rowSelectionModel as unknown as Array<string | number>
-            );
-            const checked =
-              rowId !== undefined && selectedIds instanceof Set
-                ? selectedIds.has(rowId)
-                : false;
+      ? [
+          {
+            id: '__selection__',
+            header: '',
+            isAction: true,
+            renderCell: (row: T) => {
+              const rowId =
+                getRowId?.(row) ??
+                ((row as Record<string, unknown>).id as
+                  | string
+                  | number
+                  | undefined);
+              const selectedIds = new Set(
+                rowSelectionModel as unknown as Array<string | number>
+              );
+              const checked =
+                rowId !== undefined && selectedIds instanceof Set
+                  ? selectedIds.has(rowId)
+                  : false;
 
-            return (
-              <Checkbox
-                checked={checked}
-                disabled={
-                  isRowSelectable
-                    ? !isRowSelectable({
-                        id: rowId,
-                        row,
-                        columns
-                      } as never)
-                    : false
-                }
-                inputProps={{ 'aria-label': t('commons.tableResults') }}
-                onChange={() => {
-                  if (rowId === undefined) return;
-                  const nextIds = new Set(
-                    selectedIds instanceof Set ? selectedIds : []
-                  );
-                  if (nextIds.has(rowId)) nextIds.delete(rowId);
-                  else nextIds.add(rowId);
-                  onRowSelectionModelChange?.(
-                    Array.from(nextIds),
-                    {} as never
-                  );
-                }}
-              />
-            );
-          }
-        } as MITableColumn<T>]
+              return (
+                <Checkbox
+                  checked={checked}
+                  disabled={
+                    isRowSelectable
+                      ? !isRowSelectable({
+                          id: rowId,
+                          row,
+                          columns
+                        } as never)
+                      : false
+                  }
+                  inputProps={{ 'aria-label': t('commons.tableResults') }}
+                  onChange={() => {
+                    if (rowId === undefined) return;
+                    const nextIds = new Set(
+                      selectedIds instanceof Set ? selectedIds : []
+                    );
+                    if (nextIds.has(rowId)) nextIds.delete(rowId);
+                    else nextIds.add(rowId);
+                    onRowSelectionModelChange?.(
+                      Array.from(nextIds),
+                      {} as never
+                    );
+                  }}
+                />
+              );
+            }
+          } as MITableColumn<T>
+        ]
       : []
-  ).concat(columns.map((column) => {
-    const currentSort = sortModel.find((sort) => sort.field === column.field);
+  ).concat(
+    columns.map((column) => {
+      const currentSort = sortModel.find((sort) => sort.field === column.field);
 
-    return {
-      id: column.field,
-      header: column.headerName || column.field,
-      isAction: column.type === 'actions',
-      align: column.align,
-      minWidth: column.minWidth,
-      maxWidth: column.maxWidth,
-      sortable: column.sortable !== false,
-      sortDirection:
-        currentSort?.sort === 'asc' || currentSort?.sort === 'desc'
-          ? currentSort.sort
-          : undefined,
-      onSort: () => {
-        const nextDirection =
-          currentSort?.sort === 'asc' ? 'desc' : 'asc';
-        handleSortModelChange([
-          { field: column.field, sort: nextDirection }
-        ]);
-      },
-      // DataGrid renderers can validly return different ReactNode variants.
-      // eslint-disable-next-line sonarjs/function-return-type
-      renderCell: (row) => {
-        const value = (row as Record<string, unknown>)[column.field];
-        if (column.renderCell) {
-          return column.renderCell({
-            id:
-              restProps.getRowId?.(row) ??
-              (row as Record<string, unknown>).id ??
-              '',
-            field: column.field,
-            row,
-            value,
-            column,
-            api: undefined
-          } as never);
+      return {
+        id: column.field,
+        header: column.headerName || column.field,
+        isAction: column.type === 'actions',
+        align: column.align,
+        minWidth: column.minWidth,
+        maxWidth: column.maxWidth,
+        sortable: column.sortable !== false,
+        sortDirection:
+          currentSort?.sort === 'asc' || currentSort?.sort === 'desc'
+            ? currentSort.sort
+            : undefined,
+        onSort: () => {
+          const nextDirection = currentSort?.sort === 'asc' ? 'desc' : 'asc';
+          handleSortModelChange([{ field: column.field, sort: nextDirection }]);
+        },
+        // DataGrid renderers can validly return different ReactNode variants.
+        // eslint-disable-next-line sonarjs/function-return-type
+        renderCell: (row) => {
+          const value = (row as Record<string, unknown>)[column.field];
+          if (column.renderCell) {
+            return column.renderCell({
+              id:
+                restProps.getRowId?.(row) ??
+                (row as Record<string, unknown>).id ??
+                '',
+              field: column.field,
+              row,
+              value,
+              column,
+              api: undefined
+            } as never);
+          }
+          return value as React.ReactNode;
         }
-        return value as React.ReactNode;
-      }
-    };
-  }));
+      };
+    })
+  );
 
   return (
     <>
@@ -302,7 +308,10 @@ const CustomDataGrid = <T extends GridValidRowModel>({
         isLoading={loading}
         getRowId={(row, index) =>
           getRowId?.(row) ??
-          ((row as Record<string, unknown>).id as string | number | undefined) ??
+          ((row as Record<string, unknown>).id as
+            | string
+            | number
+            | undefined) ??
           index
         }
         sx={{ ...sx, '.MuiInputBase-root': { width: 100 } }}
@@ -320,8 +329,7 @@ const CustomDataGrid = <T extends GridValidRowModel>({
             : {
                 count: totalPages,
                 page,
-                onChange: (_event, newPage) =>
-                  handlePageChange(newPage),
+                onChange: (_event, newPage) => handlePageChange(newPage),
                 itemsPerPageOptions: {
                   options: pageSizeOptions,
                   limit: pageSize,

@@ -268,9 +268,7 @@ export const useGetAllOrgSubUnits = (organizationId: number, enabled = true) =>
     queryKey: ['getAllOrgSubUnits', organizationId],
     enabled,
     queryFn: async () => {
-      const { data } = await utils.apiClient.bff.getOrgSubUnits(
-        organizationId,
-      );
+      const { data } = await utils.apiClient.bff.getOrgSubUnits(organizationId);
       parseAndLog(z.array(orgSubUnitSchema), data);
       return data;
     }
